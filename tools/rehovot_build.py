@@ -117,11 +117,13 @@ for n, rr in HOODS:
     hoods.append([n, round(cx), round(cy)])
 
 # ---------- registration zones ----------
-# layer 91: state kindergarten registration zones (15). Layer 92 (4 state-religious zones) overlaps them; the shared code
-# shows one zone per address, so only the state zones are shown and the About tab says so.
+# layer 91: state kindergarten registration zones (15), layer 92: state-religious zones (4 polygons, k 'd').
+# The shared code shows one zone of each kind per address (zonesAt).
 zones = []
 for f in G['91']['f']:
     zones.append({'n': 'אזור רישום ' + clean(f['a']['EZOR'] or f['a']['ezor_name']), 'city': 'r', 'r': [enc(dp(r, 1.5)) for r in grings(f)]})
+for f in G['92']['f']:
+    zones.append({'n': 'אזור רישום ' + clean(f['a']['EZOR']), 'city': 'r', 'k': 'd', 'r': [enc(dp(r, 1.5)) for r in grings(f)]})
 
 # ---------- OSM roads ----------
 RC = {'motorway': 0, 'trunk': 0, 'motorway_link': 0, 'trunk_link': 0, 'primary': 1, 'primary_link': 1,
@@ -279,8 +281,9 @@ def add(p):
         if h and 'hood' not in p:
             p['hood'] = h
     p['city'] = 'r'
-    pts.append({k: v for k, v in p.items() if v not in (None, '', [])})
-    return True
+    q = {k: v for k, v in p.items() if v not in (None, '', [])}
+    pts.append(q)
+    return q  # the stored copy: later fixes must change this one
 
 
 # kindergartens: GIS layer 89 (name, address, stage, stream, phone). No staff names.
@@ -365,9 +368,14 @@ for m in M:
     else:
         p['x'], p['y'], p['noLoc'] = 0, 0, 1
         no_loc_dc.append(p['n'] + ' | ' + p['a'])
-    if add(p):
-        e_pts.append(p)
+    q = add(p)
+    if q:
+        e_pts.append(q)
 gis_only_dc = 0
+# Municipal daycare records that are the same daycare as a ministry record, by ministry symbol (semeL_MISGERET_IRGUNIT).
+# גן חלומוטף (מדאר 26): the ministry's גן חלומותי (הרב מדר זכריה 36) is owned by "גן חלומוטף רחובות בע"מ".
+# צעדים-אשכולית (קרוננברג 2): the ministry's "צעדים רחובות החדשה מעון אשכולי" (קרוננברג יוסף 5), same network and street.
+MERGED = {'גן חלומוטף': '70383', 'צעדים-אשכולית': '71795'}
 STOP = {'צעדים', 'ויצו', 'ויצ"ו', 'מעון', 'גן', 'נעמת', 'שכונת', 'של', 'המשפחתון', 'משפחתון', 'פעוטון'}
 toks = lambda t: {w for w in re.split(r'[\s\-/,]+', clean(t).replace('"', '').replace('״', '')) if len(w) >= 3 and w not in STOP}
 nn = lambda s: re.sub(r'^(מעון|פעוטון|גן|משפחתון)\s+', '', clean(s).replace('"', '').replace('״', '').replace('.', '').replace('-', ' '))
@@ -390,9 +398,16 @@ for f in G['90']['f']:
            or (p.get('noLoc') and st_w & set(norm(split_addr(p['a'])[0]).replace('-', ' ').split())))]
     for p in tok:
         if p.get('noLoc'):  # the ministry record has no house number match: take the municipal location
-            del p['noLoc']; p['x'], p['y'] = x, y; p['hood'] = hood_at(x, y)
+            del p['noLoc']; p['x'], p['y'] = x, y
+            if hood_at(x, y):
+                p['hood'] = hood_at(x, y)
             no_loc_dc[:] = [q for q in no_loc_dc if not q.startswith(p['n'] + ' |')]
     if near or same_addr or same_name or tok:
+        continue
+    if n in MERGED:  # same daycare as a ministry record (checked 28.11.2026): one record, the ministry's
+        q = [p for p in e_pts if p['sem'] == MERGED[n]]
+        assert q, n
+        q[0]['t'] += '. בנתוני העירייה מופיע בשם "%s", בכתובת %s' % (n, clean(a['adress']))
         continue
     lab = 'משפחתון, לפי נתוני העירייה' if 'משפחתון' in n else 'מעון יום, לפי נתוני העירייה'
     if add({'c': 'daycare', 'x': x, 'y': y, 'n': n, 'a': clean(a['adress']), 't': lab, 'src': 'g'}):

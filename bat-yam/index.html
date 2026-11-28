@@ -576,8 +576,9 @@ const visible=p=>{ if(!state.on[p.c]) return false; if(p.c==='gan'){ if(state.ag
 const dec=a=>{const o=[[a[0],a[1]]];for(let i=2;i<a.length;i+=2){const l=o[o.length-1];o.push([l[0]+a[i],l[1]+a[i+1]])}return o};
 const mk=(pts,close)=>{const p=new Path2D();pts.forEach((q,i)=>i?p.lineTo(q[0],q[1]):p.moveTo(q[0],q[1]));if(close)p.closePath();return p};
 const boundary=new Path2D(); D.boundary.forEach(r=>boundary.addPath(mk(dec(r),true)));
-const ZONES=(D.zones||[]).map(z=>{const rings=z.r.map(dec);const p=new Path2D();rings.forEach(r=>p.addPath(mk(r,true)));let sx=0,sy=0,n=0;rings[0].forEach(([x,y])=>{sx+=x;sy+=y;n++});return{n:z.n,city:z.city,rings,path:p,cx:sx/n,cy:sy/n}});
+const ZONES=(D.zones||[]).map(z=>{const rings=z.r.map(dec);const p=new Path2D();rings.forEach(r=>p.addPath(mk(r,true)));let sx=0,sy=0,n=0;rings[0].forEach(([x,y])=>{sx+=x;sy+=y;n++});return{n:z.n,city:z.city,k:z.k,rings,path:p,cx:sx/n,cy:sy/n}});
 function zoneAt(x,y){for(const z of ZONES){let c=false;for(const r of z.rings){for(let i=0,j=r.length-1;i<r.length;j=i++){const [xi,yi]=r[i],[xj,yj]=r[j];if(((yi>y)!=(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}}if(c)return z}return null}
+function zonesAt(x,y){const o=[],seen=new Set();for(const z of ZONES){const kk=z.k||z.city;if(seen.has(kk))continue;let c=false;for(const r of z.rings){for(let i=0,j=r.length-1;i<r.length;j=i++){const [xi,yi]=r[i],[xj,yj]=r[j];if(((yi>y)!=(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}}if(c){seen.add(kk);o.push(z)}}return o}
 const greens=[new Path2D(),new Path2D(),new Path2D(),new Path2D()]; D.green.forEach(g=>greens[g[0]].addPath(mk(dec(g.slice(1)),true)));
 const roads=[0,1,2,3,4,5].map(()=>new Path2D()); D.roads.forEach(r=>roads[r[0]].addPath(mk(dec(r.slice(1)))));
 let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9; D.boundary.forEach(r=>dec(r).forEach(([x,y])=>{minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y)}));
@@ -666,7 +667,7 @@ function draw(){
   if(state.sel!=null&&!P[state.sel].noLoc){const p=P[state.sel];const [x,y]=w2s(p.x,p.y);ctx.lineWidth=3;ctx.strokeStyle=COL['--ink'];shape(ctx,CAT[p.c].shape,x,y,r+5);ctx.stroke();
     if(s>0.6){ctx.font='700 13px Assistant, sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle=COL['--surface'];ctx.strokeText(p.n,x,y-r-12);ctx.fillStyle=COL['--ink'];ctx.fillText(p.n,x,y-r-12);} }
   // home zone outline
-  if(state.home){const z=zoneAt(state.home[0],state.home[1]);if(z){ctx.save();ctx.setTransform(s*DPR,0,0,-s*DPR,(W/2-view.x*s)*DPR,(H/2+view.y*s)*DPR);ctx.fillStyle=COL['--accent'];ctx.globalAlpha=.07;ctx.fill(z.path,'evenodd');ctx.globalAlpha=.9;ctx.strokeStyle=COL['--accent'];ctx.lineWidth=2.5/s;ctx.setLineDash([8/s,5/s]);ctx.stroke(z.path);ctx.restore();ctx.setLineDash([]);}}
+  if(state.home){for(const z of zonesAt(state.home[0],state.home[1])){ctx.save();ctx.setTransform(s*DPR,0,0,-s*DPR,(W/2-view.x*s)*DPR,(H/2+view.y*s)*DPR);ctx.fillStyle=COL['--accent'];ctx.globalAlpha=.07;ctx.fill(z.path,'evenodd');ctx.globalAlpha=.9;ctx.strokeStyle=COL['--accent'];ctx.lineWidth=2.5/s;ctx.setLineDash([8/s,5/s]);ctx.stroke(z.path);ctx.restore();ctx.setLineDash([]);}}
   // measure
   if(measure&&measure.length){const s2=measure.map(p=>w2s(p[0],p[1]));
     for(let i=1;i<measure.length;i++){const rt=measRoutes[i];const pts=(rt&&rt.pts)||[measure[i-1],measure[i]];ctx.beginPath();pts.forEach((q,k)=>{const [x,y]=w2s(q[0],q[1]);k?ctx.lineTo(x,y):ctx.moveTo(x,y)});
@@ -840,7 +841,7 @@ function detail(p){if(trkLastCard!==p){trkLastCard=p;track('card',p.c,p.n);}
   const dl=el('dl');const add=(k,v)=>{if(v){dl.append(el('dt',{},k),el('dd',{},v))}};
   add('כתובת',p.a||'לא צוינה במקור');
   if(p.c==='gan'){add('גילאים',ageTxt(p.age));add('זרם',p.meg);add('מספר גן',p.num);if(p.sp)add('סוג','חינוך מיוחד');add('מיגון',p.prot);}
-  if(p.c==='gan'||p.c==='daycare'){const z=zoneAt(p.x,p.y);if(z)add(CFG.zoneKind[z.city]||'אזור רישום',z.n.replace(/^(אזור רישום|מרחב חינוך)\s*/,''));}
+  if(p.c==='gan'||p.c==='daycare'){zonesAt(p.x,p.y).forEach(z=>add(CFG.zoneKind[z.k||z.city]||'אזור רישום',z.n.replace(/^(אזור רישום|מרחב חינוך)\s*/,'')));}
   if(p.c==='tipa'){add('גוף מפעיל',p.own);add('סטטוס',p.st);if(p.h)add('שעות',el('span',{},...p.h.split(' | ').flatMap((x,i)=>i?[el('br'),x]:[x])));}
   if(p.c==='shelter'){add('סוג',p.t);add('מפלס',p.lv);if(p.acc)add('נגישות','מוגדר נגיש');add('רשת Wi-Fi',p.wifi);add('סיסמת Wi-Fi',p.pw?el('span',{dir:'ltr',style:'font-family:monospace'},p.pw):(p.wifi?'לא צוינה במקור':''));}
   if(p.c==='daycare'&&p.warn){dl.append(el('dt',{},'שימו לב'),el('dd',{class:'warn'},'לפי משרד החינוך הוצא למעון צו הפסקה מנהלי.'));}
@@ -1020,7 +1021,7 @@ function render(){
       return;
     }
     body.append(contactsBox());
-    const hz=zoneAt(state.home[0],state.home[1]);const h=el('div',{class:'home'},el('span',{},'מוצג לפי: ',el('b',{},state.homeLabel),hz?el('span',{class:'rs'},'הכתובת נמצאת ב'+hz.n+(CFG.multi?' ('+(CFG.names[hz.city]||'')+')':'')+'. האזור מסומן במפה.'):null));const clr=el('button',{class:'iconbtn',type:'button'},'ניקוי');clr.onclick=()=>{state.home=null;save();render();draw()};h.append(clr);body.append(h);body.append(favBox());body.append(regBox(false));
+    const hzs=zonesAt(state.home[0],state.home[1]),hz=hzs[0];const zl=z=>(CFG.zoneLabel||{})[z.k||z.city];const h=el('div',{class:'home'},el('span',{},'מוצג לפי: ',el('b',{},state.homeLabel),hzs.length>1?el('span',{class:'rs'},'הכתובת נמצאת '+hzs.map(z=>'ב'+z.n+(zl(z)?' ('+zl(z)+')':'')).join(' ו')+'. האזורים מסומנים במפה.'):hz?el('span',{class:'rs'},'הכתובת נמצאת ב'+hz.n+(CFG.multi?' ('+(CFG.names[hz.city]||'')+')':'')+'. האזור מסומן במפה.'):null));const clr=el('button',{class:'iconbtn',type:'button'},'ניקוי');clr.onclick=()=>{state.home=null;save();render();draw()};h.append(clr);body.append(h);body.append(favBox());body.append(regBox(false));
     CATS.forEach(c=>{ if(c.id==='biz'||!state.on[c.id]) return; const list=P.filter(p=>p.c===c.id&&visible(p)).sort((a,b)=>dist(a,state.home)-dist(b,state.home)).slice(0,c.id==='shelter'?4:3);
       const sw=swatch(c.id,14);sw.className='sw'; const sec=el('div',{class:'sec'},el('div',{class:'sechead'},el('h3',{},sw,c.name),suggestBtn(c.id)));
       if(c.id==='gan') sec.append(ganFilters()); if(c.id==='daycare') sec.append(dcFilters());
