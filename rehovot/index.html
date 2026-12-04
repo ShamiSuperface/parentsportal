@@ -267,6 +267,8 @@ header{position:relative}
 .regans{background:var(--paper);border-radius:10px;padding:8px 10px;font-size:.92rem}
 .regans b{display:block;margin-bottom:2px}
 .f.dc[aria-pressed="true"]{border-color:var(--c-daycare);background:color-mix(in srgb,var(--c-daycare) 14%,var(--surface))}
+.recb.devb{background:color-mix(in srgb,var(--c-comm) 18%,var(--surface))}
+.card h2 .recb{font-family:var(--f-body);font-size:.78rem;padding:1px 8px}
 .recb{display:inline-block;margin-inline-start:6px;font-size:.72rem;font-weight:700;border-radius:6px;padding:0 6px;background:color-mix(in srgb,var(--c-tipa) 16%,var(--surface));color:var(--ink);vertical-align:middle}
 #toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:9px 16px;border-radius:999px;font-weight:700;z-index:60;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
@@ -826,7 +828,7 @@ function detail(p){if(trkLastCard!==p){trkLastCard=p;track('card',p.c,p.n);}
   const c=CAT[p.c]; const card=el('div',{class:'card'});
   const sw=swatch(p.c,14);sw.className='sw';
   card.append(el('span',{class:'badge'},sw,(p.dev?'מרכז לגיל הרך':c.one)+(p.out?' · מחוץ לעיר':'')+(p.c==='biz'?' · מודעה':'')));
-  card.append(el('h2',{},p.n));
+  card.append(el('h2',{},p.n,p.dev?el('span',{class:'recb devb'},'התפתחות הילד'):null));
   const dl=el('dl');const add=(k,v)=>{if(v){dl.append(el('dt',{},k),el('dd',{},v))}};
   add('כתובת',p.a||'לא צוינה במקור');
   if(p.c==='gan'){add('גילאים',ageTxt(p.age));add('זרם',p.meg);add('מספר גן',p.num);if(p.sp)add('סוג','חינוך מיוחד');add('מיגון',p.prot);}
@@ -860,7 +862,7 @@ function detail(p){if(trkLastCard!==p){trkLastCard=p;track('card',p.c,p.n);}
   return card;
 }
 const row=p=>el('button',{class:'row',type:'button',onclick:()=>select(p.i,true)},
-  el('span',{},el('span',{class:'rn'},p.n,p.rec?el('span',{class:'recb'},'מוכר לסבסוד'):null,isFav(p)?el('span',{class:'recb',style:'background:color-mix(in srgb,var(--c-play) 22%,var(--surface))'},'★'):null),el('span',{class:'rs'},subline(p))),
+  el('span',{},el('span',{class:'rn'},p.n,p.rec?el('span',{class:'recb'},'מוכר לסבסוד'):null,p.dev?el('span',{class:'recb devb'},'התפתחות הילד'):null,isFav(p)?el('span',{class:'recb',style:'background:color-mix(in srgb,var(--c-play) 22%,var(--surface))'},'★'):null),el('span',{class:'rs'},subline(p))),
   state.home&&!p.noLoc?el('span',{class:'rd'},fmtD(dist(p,state.home))):(p.noLoc?el('span',{class:'rd'},'מרחוק'):null));
 
 function ganFilters(){
