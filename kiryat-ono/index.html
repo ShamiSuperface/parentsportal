@@ -837,7 +837,8 @@ function detail(p){if(trkLastCard!==p){trkLastCard=p;track('card',p.c,p.n);}
   if(p.c==='shelter'){add('סוג',p.t);add('מפלס',p.lv);if(p.acc)add('נגישות','מוגדר נגיש');add('רשת Wi-Fi',p.wifi);add('סיסמת Wi-Fi',p.pw?el('span',{dir:'ltr',style:'font-family:monospace'},p.pw):(p.wifi?'לא צוינה במקור':''));}
   if(p.c==='daycare'&&p.warn){dl.append(el('dt',{},'שימו לב'),el('dd',{class:'warn'},'לפי משרד החינוך הוצא למעון צו הפסקה מנהלי.'));}
   if(p.c==='daycare'&&p.rec){add('סבסוד','מעון מוכר. שכר הלימוד בפיקוח המדינה, ואפשר לבקש סבסוד');}
-  if(p.c==='daycare'){add('רישוי',el('span',{class:'badge',style:'background:'+(p.st==='רישיון בתוקף'?'color-mix(in srgb,var(--c-play) 18%,var(--surface))':'color-mix(in srgb,var(--c-daycare) 18%,var(--surface))')},p.st||''));add('גוף מפעיל',p.own);add('סמל מעון',p.sem);if(p.approx)add('מיקום',p.approx===2?'לפי מספר בית סמוך':'משוער, לפי הרחוב');}
+  if(p.c==='daycare'){add('רישוי',el('span',{class:'badge',style:'background:'+(p.st==='רישיון בתוקף'?'color-mix(in srgb,var(--c-play) 18%,var(--surface))':'color-mix(in srgb,var(--c-daycare) 18%,var(--surface))')},p.st||''));add('גוף מפעיל',p.own);add('סמל מעון',p.sem);}
+  if(p.approx)add('מיקום',p.approx===4?'משוער, לפי הכתובת ברשימת הגנים של העירייה':p.approx===2?'לפי מספר בית סמוך':'משוער, לפי הרחוב');
   if(p.c==='comm'||p.c==='garden'){add('סוג',p.t);}
   if(p.c==='play'||p.c==='comm'||p.c==='garden'){add('שעות',p.h);}
   if(p.dev){add('גילאים',p.ages);}
