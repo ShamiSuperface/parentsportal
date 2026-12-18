@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "פורטל הגיל הרך",
+  "short_name": "הגיל הרך",
+  "description": "גני ילדים, מעונות יום, טיפות חלב, גני שעשועים, גינות ומקלטים לפי עיר, על מפה אחת. מה הכי קרוב לבית, ומתי נרשמים.",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "/?utm_source=app",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#2f6f5e",
+  "background_color": "#f6f4ee",
+  "categories": ["education", "lifestyle", "navigation"],
+  "icons": [
+    {"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
