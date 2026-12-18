@@ -148,6 +148,8 @@ dt{color:var(--muted)} dd{margin:0} dd a{color:var(--accent);font-weight:700}
 .svwrap{display:inline-flex;align-items:stretch;border:2px solid color-mix(in srgb,var(--ink) 60%,transparent);border-radius:999px;overflow:hidden}
 .sv{border:0;background:var(--surface);padding:5px 12px;font-weight:700;cursor:pointer}.sv.on{background:var(--accent);color:var(--surface)}
 .svx{border:0;border-inline-start:1px solid var(--line);background:var(--paper);padding:0 10px;cursor:pointer;font-size:1.1rem;line-height:1}
+.lscope{margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.lcount{margin:0;font-size:.95rem}.lscope .filters .f{min-height:36px;padding:6px 14px}
 .gstat{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 2px;font-size:.88rem;color:var(--muted)}
 #fbadge{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:4;display:none;align-items:center;gap:6px;background:var(--surface);border:2px solid var(--c-gan);border-radius:999px;padding:4px 6px 4px 12px;font-weight:700;font-size:.85rem;box-shadow:var(--shadow);white-space:nowrap}
 #fbadge button{border:0;background:var(--paper);border-radius:999px;width:24px;height:24px;cursor:pointer}
@@ -616,8 +618,14 @@ function shape(ctx,kind,x,y,r){
 }
 const swatch=(id,size)=>{const c=document.createElement('canvas');c.width=c.height=size*2;const g=c.getContext('2d');g.scale(2,2);shape(g,CAT[id].shape,size/2,size/2,size*.36);g.fillStyle=COL[id];g.fill();return c;};
 
+/* list tab: scope of the list (whole city or the part of the map on screen) */
+const LS={open:{},sig:'',t:0};
+const viewSig=()=>state.scope==='map'?[Math.round(view.x),Math.round(view.y),view.s.toFixed(3),W,H].join(','):'';
+const inMapView=p=>{if(p.noLoc)return false;if(!W||!H)return true;const [sx,sy]=w2s(p.x,p.y);return sx>=0&&sx<=W&&sy>=0&&sy<=H;};
+function schedList(){if(state.scope!=='map'||state.tab!=='list'||state.sel!=null||state.form)return;clearTimeout(LS.t);LS.t=setTimeout(()=>{if(state.scope!=='map'||state.tab!=='list'||state.sel!=null||state.form||viewSig()===LS.sig)return;const b=document.getElementById('body');if(b&&b.contains(document.activeElement))return;const pb=document.querySelector('.panelbody');const st=pb?pb.scrollTop:0;render();if(pb)pb.scrollTop=st;},300);}
 function draw(){
   if(!W) return;
+  schedList();
   const s=view.s;
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.fillStyle=COL['--map-bg'];ctx.fillRect(0,0,W,H);
@@ -882,7 +890,7 @@ function ganFilters(){
   (P.some(p=>p.c==='gan'&&p.age)?[[null,'כל הגילאים'],[3,'גיל 3'],[4,'גיל 4'],[5,'גיל 5']]:[]).forEach(([v,t])=>{const b=el('button',{class:'f',type:'button','aria-pressed':String(state.age===v)},t);b.onclick=()=>{state.age=v;draw();render()};box.append(b)});
   const sp=el('button',{class:'f',type:'button','aria-pressed':String(state.special)},'כולל גני חינוך מיוחד');sp.onclick=()=>{state.special=!state.special;draw();render()};box.append(sp);
   const n=P.filter(p=>p.c==='gan'&&visible(p)).length;
-  const st=el('div',{class:'gstat'},el('span',{},'במפה מוצגים עכשיו '+n+' גני ילדים'+(state.age?' לגיל '+state.age:'')+(state.special?'':', בלי חינוך מיוחד')+'.'));
+  const st=el('div',{class:'gstat'},el('span',{},(state.tab==='list'&&state.scope==='map'?'בכל העיר מוצגים עכשיו ':'במפה מוצגים עכשיו ')+n+' גני ילדים'+(state.age?' לגיל '+state.age:'')+(state.special?'':', בלי חינוך מיוחד')+'.'));
   if(isMobile()){const b=el('button',{class:'iconbtn',type:'button'},'↑ הצגה במפה');b.onclick=()=>{toMap()};st.append(b);}
   const wrap=el('div',{},box,st);
   return wrap;
@@ -1037,10 +1045,21 @@ function render(){
   if(state.tab==='list'){
     body.append(el('h2',{class:'sr'},'רשימת המקומות'));
     body.append(contactsBox());
-    CATS.forEach(c=>{ if(!state.on[c.id]) return; const list=P.filter(p=>p.c===c.id&&visible(p)).sort((a,b)=>state.home?dist(a,state.home)-dist(b,state.home):a.n.localeCompare(b.n,'he'));
-      const sw=swatch(c.id,14);sw.className='sw'; const det=el('details',{class:'sec'}); det.append(el('summary',{style:'cursor:pointer'},el('h3',{style:'display:inline-flex'},sw,c.name+' ('+list.length+')')));det.append(el('div',{style:'margin:6px 0'},suggestBtn(c.id)));
+    const inArea=state.scope==='map';LS.sig=viewSig();
+    const secs=[];let tot=0;
+    CATS.forEach(c=>{ if(!state.on[c.id]) return; const list=P.filter(p=>p.c===c.id&&visible(p)&&(!inArea||inMapView(p))).sort((a,b)=>state.home?dist(a,state.home)-dist(b,state.home):a.n.localeCompare(b.n,'he'));tot+=list.length;
+      const sw=swatch(c.id,14);sw.className='sw'; const det=el('details',{class:'sec'});if(LS.open[c.id])det.open=true;det.addEventListener('toggle',()=>{LS.open[c.id]=det.open;}); det.append(el('summary',{style:'cursor:pointer'},el('h3',{style:'display:inline-flex'},sw,c.name+' ('+list.length+')')));det.append(el('div',{style:'margin:6px 0'},suggestBtn(c.id)));
       if(c.id==='gan') det.append(ganFilters()); if(c.id==='daycare') det.append(dcFilters());
-      list.forEach(p=>det.append(row(p))); body.append(det); });
+      list.forEach(p=>det.append(row(p))); secs.push(det); });
+    const sc=el('div',{class:'lscope'});
+    const cnt=tot===1?'מקום אחד':tot+' מקומות';
+    sc.append(el('p',{class:'lcount',id:'lcount'},el('b',{},cnt),inArea?' באזור שמוצג במפה':' בכל העיר'));
+    const bx=el('div',{class:'filters',role:'group','aria-label':'אילו מקומות להציג ברשימה'});
+    [['city','בכל העיר'],['map','באזור המפה']].forEach(([v,t])=>{const b=el('button',{class:'f',type:'button',id:'lsc-'+v,'aria-pressed':String((state.scope||'city')===v),'aria-describedby':'lcount'},t);b.onclick=()=>{state.scope=v;render();const f=document.getElementById('lsc-'+v);if(f)f.focus({preventScroll:true});};bx.append(b);});
+    sc.append(bx);
+    if(inArea){const n=el('div',{class:'gstat'},el('span',{},'הזיזו או הגדילו את המפה, והרשימה תתעדכן.'));if(isMobile()){const b=el('button',{class:'iconbtn',type:'button'},'↑ הצגה במפה');b.onclick=()=>{toMap()};n.append(b);}sc.append(n);}
+    body.append(sc);secs.forEach(d=>body.append(d));
+    if(inArea&&!tot)body.append(el('p',{class:'note'},'אין מקומות באזור שמוצג במפה לפי הבחירה הנוכחית. אפשר להקטין את המפה, או לבחור "בכל העיר".'));
     return;
   }
   body.append(el('h2',{class:'sr'},'אודות הפורטל'));
