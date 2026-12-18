@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>אין חיבור לאינטרנט - פורטל הגיל הרך</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2f6f5e">
+<style>
+:root{--paper:#f6f4ee;--surface:#fff;--ink:#1d2a24;--muted:#56645c;--line:#dcd8cc;--accent:#2f6f5e}
+:root[data-theme="dark"]{--paper:#0b0b0b;--surface:#161616;--ink:#ececec;--muted:#a8a8a8;--line:#2c2c2c;--accent:#6cc8a3}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;font-family:system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.5}
+.card{max-width:420px;background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:24px}
+h1{margin:0 0 8px;font-size:1.4rem}
+p{margin:0 0 16px;color:var(--muted)}
+button{min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--accent);color:var(--paper);font:inherit;font-weight:700;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+</style>
+<script>try{let t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';const s=localStorage.getItem('pp-theme');if(s==='light'||s==='dark')t=s;document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+</head>
+<body>
+<main class="card">
+  <h1>אין חיבור לאינטרנט</h1>
+  <p>העמוד הזה עוד לא נשמר במכשיר. ערים שכבר פתחתם נפתחות גם בלי חיבור. כשהחיבור יחזור, נסו שוב.</p>
+  <button type="button" onclick="location.reload()">לנסות שוב</button>
+</main>
+</body>
+</html>
