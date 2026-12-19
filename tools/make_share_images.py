@@ -1,7 +1,7 @@
 """Build the link-preview images (og:image) for every city and for the landing page.
 Usage: python3 tools/make_share_images.py   (run from the repository root)
 Reads the city map from each city's data block, so the image follows the data.
-Writes <slug>/share.jpg and share.jpg at the root, 1200x630, JPEG, well under 300KB (WhatsApp)."""
+Writes <slug>/share.jpg and share.jpg at the root (pass 'home' alone to render only the root one), 1200x630, JPEG, well under 300KB (WhatsApp)."""
 import json, re, os, sys, tempfile, subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -88,11 +88,51 @@ body{{background:#e9ece4;font-family:Assistant,sans-serif;color:#1d2b25;position
 </div></body></html>'''
 
 
+def home_page():
+    """The landing page in the same "numbers poster" style as the home page itself.
+    The centre square (285..915) holds the title and the address, so the WhatsApp status crop keeps them.
+    The colored number blocks sit on the two sides and show only in the wide preview.
+    Totals are read from the home page (sync_cities.py writes them), so the image follows the data."""
+    s = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+    nums = re.findall(r'<li class="band b-(\w+)"><b data-to="(\d+)">[^<]*</b><span>([^<]+)</span>', s)
+    n_cities = len(json.load(open(os.path.join(ROOT, 'cities.json'), encoding='utf-8')))
+    ink = {'red': '#2a0710', 'blue': '#06192c', 'yellow': '#2a1d00', 'green': '#03200c', 'purple': '#140733'}
+    bg = {'red': '#e0566b', 'blue': '#3a86c8', 'yellow': '#f0b323', 'green': '#3aa05c', 'purple': '#8a6ae0'}
+    blk = lambda c, v, t: f'<div class="b" style="background:{bg[c]};color:{ink[c]}"><b>{int(v):,}</b><span>{t}</span></div>'
+    right = ''.join(blk(*x) for x in nums[0:2])   # in RTL the first blocks read first, on the right
+    left = ''.join(blk(*x) for x in nums[2:4])
+    logo = LOGO.replace('#d1495b', '#e0566b').replace('#2f7fc1', '#3a86c8').replace('#c99400', '#f0b323').replace('#2e9e4f', '#3aa05c')
+    return f'''<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{{box-sizing:border-box;margin:0}}
+html,body{{width:{W}px;height:{H}px;overflow:hidden}}
+body{{background:#f6f4ee;font-family:Rubik,sans-serif;color:#1d2a24;position:relative}}
+.side{{position:absolute;top:24px;bottom:24px;width:245px;display:flex;flex-direction:column;gap:14px}}
+.side.r{{right:24px}}.side.l{{left:24px}}
+.b{{flex:1;border-radius:30px;padding:20px 22px;display:flex;flex-direction:column;justify-content:space-between}}
+.b b{{font-size:64px;font-weight:800;line-height:1;letter-spacing:-.01em}}
+.b span{{font-size:28px;font-weight:700}}
+.mid{{position:absolute;left:{(W - 630) // 2}px;top:0;width:630px;height:{H}px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}}
+.brand{{display:flex;align-items:center;gap:14px;font-size:34px;font-weight:700}}
+.brand svg{{width:62px;height:62px}}
+h1{{font-size:104px;line-height:.98;font-weight:800;letter-spacing:-.02em;margin-top:26px}}
+h1 span{{display:block}}.c1{{color:#d1435a}}.c2{{color:#2f78b8}}
+.sub{{font-size:29px;font-weight:500;color:#56645c;margin-top:22px}}
+.url{{font-size:30px;font-weight:700;color:#2f6f5e;direction:ltr;margin-top:12px}}
+</style></head><body>
+<div class="side r">{right}</div><div class="side l">{left}</div>
+<div class="mid"><div class="brand"><svg viewBox="0 0 100 100">{logo}</svg>פורטל הגיל הרך</div>
+<h1><span>הכול</span><span class="c1">ליד הבית.</span><span class="c2">במפה אחת.</span></h1>
+<div class="sub">גנים, מעונות וגני שעשועים ב־{n_cities} ערים</div>
+<div class="url">parentsportal.org.il</div></div></body></html>'''
+
+
 def main():
     only = set(sys.argv[1:])  # optional: slugs to render, so a new city does not rewrite the other images
     jobs = [(os.path.join(ROOT, slug, 'share.jpg'), page(name, f'parentsportal.org.il/{slug}', city_svg(slug))) for slug, name in CITIES if not only or slug in only]
-    if not only:
-        jobs.append((os.path.join(ROOT, 'share.jpg'), page('מפות לפי עיר', 'parentsportal.org.il', None)))
+    if not only or 'home' in only:
+        jobs.append((os.path.join(ROOT, 'share.jpg'), home_page()))
     tmp = tempfile.mkdtemp()
     todo = []
     for i, (out, html) in enumerate(jobs):

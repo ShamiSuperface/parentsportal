@@ -153,7 +153,7 @@ def landing():
 <meta property="og:type" content="website"><meta property="og:locale" content="he_IL">
 <meta property="og:title" content="פורטל הגיל הרך"><meta property="og:url" content="{SITE}/">
 <meta property="og:description" content="מפות לגיל הרך לפי עיר: גני ילדים, מעונות יום, טיפות חלב, גני שעשועים, גינות ומקלטים.">
-{share_meta(SITE + '/share.jpg?v=2', 'פורטל הגיל הרך', 'מפות לגיל הרך לפי עיר: גני ילדים, מעונות יום, טיפות חלב, גני שעשועים, גינות ומקלטים.', 'פורטל הגיל הרך: מפות לגיל הרך לפי עיר')}<meta name="theme-color" content="#2f6f5e">
+{share_meta(SITE + '/share.jpg?v=3', 'פורטל הגיל הרך', 'מפות לגיל הרך לפי עיר: גני ילדים, מעונות יום, טיפות חלב, גני שעשועים, גינות ומקלטים.', 'פורטל הגיל הרך: מפות לגיל הרך לפי עיר')}<meta name="theme-color" content="#2f6f5e">
 <link rel="icon" href="{FAVICON}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
