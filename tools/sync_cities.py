@@ -61,24 +61,44 @@ info = {c['slug']: city_info(c['slug']) for c in cities}
 
 regions = [r for r in REGION_ORDER if any(c['region'] == r for c in cities)]
 regions += sorted({c['region'] for c in cities} - set(regions))
+COLORS = ['red', 'blue', 'yellow', 'green', 'purple']  # cycled per city, only for the round arrow and the moving strip
+ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>'
+order = []
 parts = []
 for i, r in enumerate(regions):
     group = sorted((c for c in cities if c['region'] == r), key=lambda c: c['name'])
     tiles = []
     for c in group:
         n = info[c['slug']][0]
+        col = COLORS[len(order) % len(COLORS)]
+        order.append((c, col))
         names = '|'.join([c['name']] + c.get('aliases', []))
-        meta = f'{fmt(n.get("gan", 0))} גנים · {fmt(n.get("daycare", 0))} מעונות'
-        tiles.append(f'<li data-name="{e(names)}"><a class="tile" href="/{c["slug"]}/"><span class="n">{e(c["name"])}</span>'
-                     f'<span class="m">{meta}</span></a></li>')
+        meta = f'{fmt(n.get("gan", 0))} גנים · {fmt(n.get("daycare", 0))} מעונות · {fmt(n.get("play", 0))} גני שעשועים'
+        tiles.append(f'<li data-name="{e(names)}"><a class="row c-{col}" href="/{c["slug"]}/"><span class="n">{e(c["name"])}</span>'
+                     f'<span class="m">{meta}</span><span class="go">{ARROW}</span></a></li>')
     word = 'עיר אחת' if len(group) == 1 else f'{len(group)} ערים'
     parts.append(f'<section class="region" data-group aria-labelledby="rg{i}"><h2 id="rg{i}">{e(r)} <small>{word}</small></h2>'
-                 f'<ul class="grid">{"".join(tiles)}</ul></section>')
+                 f'<ul class="list">{"".join(tiles)}</ul></section>')
 nav = '<nav class="cities" aria-label="ערים">' + ''.join(parts) + '</nav>'
 
+# the numbers poster: one colored block per kind of place, totals over all cities
+ICONS = {
+ 'gan': '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+ 'daycare': '<circle cx="12" cy="8" r="4"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7"/>',
+ 'play': '<path d="M4 20V8h4l10 12"/><path d="M4 8V4M8 8V4"/><path d="M14 20h6"/>',
+ 'garden': '<circle cx="12" cy="9" r="6"/><path d="M12 15v6M8 21h8"/>',
+ 'tipa': '<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z"/>'}
+KINDS = [('gan', 'גני ילדים', 'red'), ('daycare', 'מעונות יום', 'blue'), ('play', 'גני שעשועים', 'yellow'),
+         ('garden', 'גינות', 'green'), ('tipa', 'טיפות חלב', 'purple')]
 tot = lambda k: sum(info[c['slug']][0].get(k, 0) for c in cities)
-stats = (f'<p class="stats" id="stats"><span><b>{len(cities)}</b> ערים</span><span><b>{fmt(tot("gan"))}</b> גני ילדים</span>'
-         f'<span><b>{fmt(tot("daycare"))}</b> מעונות יום</span><span><b>{fmt(tot("play"))}</b> גני שעשועים</span></p>')
+bands = ''.join(f'<li class="band b-{col}"><b data-to="{tot(k)}">{fmt(tot(k))}</b><span>{lab}</span>'
+                f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[k]}</svg></li>'
+                for k, lab, col in KINDS)
+stats = f'<ul class="bands" id="stats" aria-label="בפורטל, ב־{len(cities)} ערים">{bands}</ul>'
+
+# the moving strip of city names (decorative: the same cities are in the list below), written twice for a seamless loop
+strip = ''.join(f'<li class="c-{col}">{e(c["name"])}</li>' for c, col in order)
+marq = f'<ul class="mq" id="mq" aria-hidden="true">{strip}{strip}</ul>'
 
 geo = json.dumps([{'s': c['slug'], 'n': c['name'], 'c': info[c['slug']][2], 'b': info[c['slug']][1]} for c in cities],
                  ensure_ascii=False, separators=(',', ':'))
@@ -86,7 +106,8 @@ geo = f'<script type="application/json" id="cityGeo">{geo}</script>'
 
 s = open('index.html', encoding='utf-8').read()
 for pat, rep in [(r'<nav class="cities" aria-label="ערים">.*?</nav>', nav),
-                 (r'<p class="stats" id="stats">.*?</p>', stats),
+                 (r'<ul class="bands" id="stats".*?</ul>', stats),
+                 (r'<ul class="mq" id="mq".*?</ul>', marq),
                  (r'<script type="application/json" id="cityGeo">.*?</script>', geo)]:
     s, k = re.subn(pat, lambda m: rep, s, count=1, flags=re.S)
     assert k == 1, pat
