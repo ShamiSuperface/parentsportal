@@ -11,6 +11,7 @@ COLORS = {'gan': '#d1495b', 'daycare': '#e07a1f', 'tipa': '#2f7fc1', 'play': '#c
 LOGO = ''.join(f'<g transform="rotate({r} 50 50)"><path d="M54 46 L54 26 A20 20 0 0 1 74 6 A20 20 0 0 1 94 26 A20 20 0 0 1 74 46 Z" fill="{c}"/><circle cx="74" cy="26" r="6.5" fill="#fff"/></g>'
                for r, c in [(0, '#d1495b'), (90, '#2f7fc1'), (180, '#c99400'), (270, '#2e9e4f')]) + '<circle cx="50" cy="50" r="3" fill="#1f6b52"/>'
 W, H = 1200, 630
+LOGO2 = LOGO.replace('#d1495b', '#e0566b').replace('#2f7fc1', '#3a86c8').replace('#c99400', '#f0b323').replace('#2e9e4f', '#3aa05c')
 
 
 def dec(a):
@@ -57,33 +58,46 @@ def city_svg(slug):
             + ''.join(dots) + '</svg>')
 
 
-def page(name, url_text, map_svg):
-    """Everything that matters sits in the centre square (285..915), because WhatsApp status and
-    small previews crop a square from the middle. The wide view shows the map around the card."""
-    bg = map_svg or ''
+def counts(slug):
+    s = open(os.path.join(ROOT, slug, 'index.html'), encoding='utf-8').read()
+    d = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', s, re.S).group(1).replace('<\\/', '</'))
+    n = {}
+    for p in d['pts']:
+        n[p['c']] = n.get(p['c'], 0) + 1
+    return n
+
+
+def page(name, url_text, map_svg, n):
+    """Same "numbers poster" style as the home page. Everything that matters sits in the centre square
+    (285..915), because WhatsApp status and small previews crop a square from the middle.
+    The wide view shows the city map around the card."""
+    size = 96 if len(name) <= 8 else 80 if len(name) <= 11 else 64
     return f'''<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@600;700&family=Secular+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 *{{box-sizing:border-box;margin:0}}
 html,body{{width:{W}px;height:{H}px;overflow:hidden}}
-body{{background:#e9ece4;font-family:Assistant,sans-serif;color:#1d2b25;position:relative}}
+body{{background:#e9ece4;font-family:Rubik,sans-serif;color:#1d2a24;position:relative}}
 .bg{{position:absolute;inset:0}}
-.card{{position:absolute;left:{(W - 600) // 2}px;top:15px;width:600px;height:600px;background:#fff;border-radius:44px;
-  box-shadow:0 10px 40px rgba(20,40,30,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 40px;overflow:hidden}}
-.bar{{position:absolute;top:0;left:0;right:0;height:14px;display:flex}}.bar i{{flex:1}}
-.logo{{width:150px;height:150px;margin-bottom:18px}}
-.brand{{font-family:'Secular One',sans-serif;font-size:50px;line-height:1.1;color:#1f6b52}}
-.city{{font-family:'Secular One',sans-serif;font-size:{80 if len(name) < 12 else 64}px;line-height:1.08;margin-top:6px}}
-.sub{{font-size:27px;line-height:1.3;color:#3f4d46;margin-top:18px;font-weight:600}}
-.url{{font-size:25px;font-weight:700;color:#1f6b52;direction:ltr;margin-top:18px}}
+.card{{position:absolute;left:{(W - 600) // 2}px;top:15px;width:600px;height:600px;background:#f6f4ee;border-radius:44px;
+  box-shadow:0 10px 40px rgba(20,40,30,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 36px}}
+.brand{{display:flex;align-items:center;gap:12px;font-size:30px;font-weight:700}}
+.brand svg{{width:54px;height:54px}}
+.city{{font-size:{size}px;line-height:1.02;font-weight:800;letter-spacing:-.02em;margin-top:18px}}
+.tag{{font-size:40px;line-height:1.1;font-weight:800;margin-top:10px}}.tag .c1{{color:#d1435a}}.tag .c2{{color:#2f78b8}}
+.nums{{display:flex;gap:12px;margin-top:24px;width:100%}}
+.b{{flex:1;border-radius:24px;padding:12px 16px;text-align:right}}
+.b b{{display:block;font-size:46px;font-weight:800;line-height:1}}.b span{{font-size:22px;font-weight:700}}
+.url{{font-size:24px;font-weight:700;color:#2f6f5e;direction:ltr;margin-top:20px}}
 </style></head><body>
-<div class="bg">{bg}</div>
+<div class="bg">{map_svg}</div>
 <div class="card">
-<div class="bar"><i style="background:#d1495b"></i><i style="background:#2f7fc1"></i><i style="background:#c99400"></i><i style="background:#2e9e4f"></i></div>
-<svg class="logo" viewBox="0 0 100 100">{LOGO}</svg>
-<div class="brand">פורטל הגיל הרך</div>
+<div class="brand"><svg viewBox="0 0 100 100">{LOGO2}</svg>פורטל הגיל הרך</div>
 <div class="city">{name}</div>
-<div class="sub">גנים, מעונות, טיפות חלב, גינות<br>וגני שעשועים, על מפה אחת</div>
+<div class="tag"><span class="c1">ליד הבית.</span> <span class="c2">במפה אחת.</span></div>
+<div class="nums"><div class="b" style="background:#e0566b;color:#2a0710"><b>{n.get('gan', 0):,}</b><span>גני ילדים</span></div>
+<div class="b" style="background:#3a86c8;color:#06192c"><b>{n.get('daycare', 0):,}</b><span>מעונות יום</span></div>
+<div class="b" style="background:#f0b323;color:#2a1d00"><b>{n.get('play', 0):,}</b><span>גני שעשועים</span></div></div>
 <div class="url">{url_text}</div>
 </div></body></html>'''
 
@@ -101,7 +115,7 @@ def home_page():
     blk = lambda c, v, t: f'<div class="b" style="background:{bg[c]};color:{ink[c]}"><b>{int(v):,}</b><span>{t}</span></div>'
     right = ''.join(blk(*x) for x in nums[0:2])   # in RTL the first blocks read first, on the right
     left = ''.join(blk(*x) for x in nums[2:4])
-    logo = LOGO.replace('#d1495b', '#e0566b').replace('#2f7fc1', '#3a86c8').replace('#c99400', '#f0b323').replace('#2e9e4f', '#3aa05c')
+    logo = LOGO2
     return f'''<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -130,7 +144,7 @@ h1 span{{display:block}}.c1{{color:#d1435a}}.c2{{color:#2f78b8}}
 
 def main():
     only = set(sys.argv[1:])  # optional: slugs to render, so a new city does not rewrite the other images
-    jobs = [(os.path.join(ROOT, slug, 'share.jpg'), page(name, f'parentsportal.org.il/{slug}', city_svg(slug))) for slug, name in CITIES if not only or slug in only]
+    jobs = [(os.path.join(ROOT, slug, 'share.jpg'), page(name, f'parentsportal.org.il/{slug}', city_svg(slug), counts(slug))) for slug, name in CITIES if not only or slug in only]
     if not only or 'home' in only:
         jobs.append((os.path.join(ROOT, 'share.jpg'), home_page()))
     tmp = tempfile.mkdtemp()
