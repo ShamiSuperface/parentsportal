@@ -834,7 +834,7 @@ function phoneEl(n,waText){const d=n.replace(/[^0-9]/g,'');const w=el('span',{cl
   w.append(el('a',{class:'mini',href:'tel:'+d,'aria-label':'חיוג אל '+n},'חיוג'));const c=el('button',{class:'mini',type:'button'},'העתקה');c.onclick=async()=>{try{await navigator.clipboard.writeText(d);c.textContent='הועתק';}catch(e){c.textContent='סמנו והעתיקו';}setTimeout(()=>c.textContent='העתקה',1800);};w.append(c);
   if(/^05/.test(d))w.append(el('a',{class:'mini',href:'https://wa.me/972'+d.slice(1)+(waText?'?text='+encodeURIComponent(waText):''),rel:'noopener noreferrer','aria-label':'הודעת WhatsApp אל '+n},'WhatsApp'));
   return w;}
-const OWN_ORG=new RegExp("ע[\"'״]{1,2}ר|בע[\"'״]{1,2}מ|(?:^|[\\s\\-–\"'״(])בעמ(?=$|[\\s\\-–\"'״),.])|^רשת(?=$|[\\s\\-–\"'״),.])|(?:^|[\\s\\-–\"'״(])רשת(?=$|[\\s\\-–\"'״),.])|^עיריי?ת |נעמ[\"'״]{1,2}ת|חב[\"'״]{1,2}ד|מתנ[\"'״]?ס| ער$|עמות|מועצה|החברה |ויצו|אמונה|קופת חולים|שירותי בריאות|מכבי|משרד ה|מוסדות|הסתדרות|איגוד|אגודת|אגודה|ארגון|מעונות|^ועד |מפעלי|ישיבת|ישיבה|קהילה|קהילתי|אוניברסיטה|בישראל|חינוך");const ownOk=v=>!!v&&OWN_ORG.test(v);
+const OWN_ORG=new RegExp("ע[\"'״]{1,2}ר|^רשת(?=$|[\\s\\-–\"'״),.])|(?:^|[\\s\\-–\"'״(])רשת(?=$|[\\s\\-–\"'״),.])|^עיריי?ת |נעמ[\"'״]{1,2}ת|חב[\"'״]{1,2}ד|מתנ[\"'״]?ס| ער$|עמות|מועצה|החברה |ויצו|אמונה|קופת חולים|שירותי בריאות|מכבי|משרד ה|מוסדות|הסתדרות|איגוד|אגודת|אגודה|ארגון|מעונות|^ועד |מפעלי|ישיבת|ישיבה|קהילה|קהילתי|אוניברסיטה|בישראל|חינוך");const ownOk=v=>!!v&&OWN_ORG.test(v);
 function detail(p){if(trkLastCard!==p){trkLastCard=p;track('card',p.c,p.n);}
   const c=CAT[p.c]; const card=el('div',{class:'card'});
   const sw=swatch(p.c,14);sw.className='sw';
