@@ -854,7 +854,8 @@ function detail(p){if(trkLastCard!==p){trkLastCard=p;track('card',p.c,p.n);}
   const dl=el('dl');const add=(k,v)=>{if(v){dl.append(el('dt',{},k),el('dd',{},v))}};
   add('כתובת',p.a||'לא צוינה במקור');
   if(p.c==='gan'){add('גילאים',ageTxt(p.age));add('זרם',p.meg);add('מספר גן',p.num);if(p.sp)add('סוג','חינוך מיוחד');add('מיגון',p.prot);}
-  if(p.c==='gan'||p.c==='daycare'){zonesAt(p.x,p.y).forEach(z=>add(CFG.zoneKind[z.k||z.city]||'אזור רישום',z.n.replace(/^(אזור רישום|מרחב חינוך)\s*/,'')));}
+  if(p.c==='gan')add('צהרון',p.aft);
+  if(p.c==='gan'&&p.zn){add(CFG.zoneKind[CFG.main]||'אזור רישום',p.zn);}else if(p.c==='gan'||p.c==='daycare'){zonesAt(p.x,p.y).forEach(z=>add(CFG.zoneKind[z.k||z.city]||'אזור רישום',z.n.replace(/^(אזור רישום|מרחב חינוך)\s*/,'')));}
   if(p.c==='tipa'){add('גוף מפעיל',ownOk(p.own)?p.own:'');add('סטטוס',p.st);if(p.h)add('שעות',el('span',{},...p.h.split(' | ').flatMap((x,i)=>i?[el('br'),x]:[x])));}
   if(p.c==='shelter'){add('סוג',p.t);add('מפלס',p.lv);if(p.acc)add('נגישות','מוגדר נגיש');add('רשת Wi-Fi',p.wifi);add('סיסמת Wi-Fi',p.pw?el('span',{dir:'ltr',style:'font-family:monospace'},p.pw):(p.wifi?'לא צוינה במקור':''));}
   if(p.c==='daycare'&&p.warn){dl.append(el('dt',{},'שימו לב'),el('dd',{class:'warn'},'לפי משרד החינוך הוצא למעון צו הפסקה מנהלי.'));}
@@ -863,6 +864,7 @@ function detail(p){if(trkLastCard!==p){trkLastCard=p;track('card',p.c,p.n);}
   if(p.approx)add('מיקום',p.approx===4?'משוער, לפי הכתובת ברשימת הגנים של העירייה':p.approx===2?'לפי מספר בית סמוך':'משוער, לפי הרחוב');
   if(p.c==='comm'||p.c==='garden'){add('סוג',p.t);}
   if(p.c==='play'||p.c==='comm'||p.c==='garden'){add('שעות',p.h);}
+  if(p.c==='comm'&&p.chug)add('חוגים לגיל הרך',/^https:\/\//.test(p.chug)?el('a',{href:p.chug,rel:'noopener noreferrer'},'רשימת החוגים באתר המרכז'):p.chug);
   if(p.dev){add('גילאים',p.ages);}
   add('שכונה',p.hood);
   if(!p.noLoc)add('עיר',p.out?(p.oc||'מחוץ לעיר'):cityName(p));
@@ -1073,9 +1075,18 @@ function infoHTML(){
   d.innerHTML=CFG.info;
   d.insertBefore(regBox(false),d.querySelector('h3:nth-of-type(2)'));
   d.append(contactForm());
-  {const h=[...d.children].find(x=>x.tagName==='H3'&&x.textContent==='מקורות המידע');if(h){const p=h.nextElementSibling;h.style.marginTop='20px';d.append(h);if(p)d.append(p);const c=d.querySelector('.copy');if(c)d.append(c);}}
+  {const h=[...d.children].find(x=>x.tagName==='H3'&&x.textContent==='מקורות המידע');if(h){const p=h.nextElementSibling;h.style.marginTop='20px';d.append(h);if(p)d.append(p);const c=d.querySelector('.copy');d.append(dataBox());if(c)d.append(c);}}
   return d;
 }
+function dataRows(){const q=v=>{v=v==null?'':String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+  const H=['סוג','שם','כתובת','עיר','קו רוחב','קו אורך','גילאים','זרם','אזור רישום','מספר גן או סמל מעון','רישוי','מוכר לסבסוד','טלפון','מיקום','מקור'];
+  const rows=[H];BASE.filter(p=>p.c!=='biz'&&!p.noLoc).forEach(p=>{const zn=p.c==='gan'||p.c==='daycare'?(p.c==='gan'&&p.zn?p.zn:zonesAt(p.x,p.y).map(z=>z.n).join('; ')):'';
+    rows.push([(CAT[p.c]||{}).one||p.c,p.n,p.a||'',p.out?(p.oc||'מחוץ לעיר'):cityName(p),(+p.lat).toFixed(6),(+p.lon).toFixed(6),p.age?ageTxt(p.age):(p.ages||''),p.meg||'',zn,p.num||p.sem||'',p.c==='daycare'?(p.st||''):'',p.rec?'כן':'',p.c==='daycare'?'':(p.ph||''),p.approx?'משוער':'',SRC[p.src]||p.src||'']);});
+  return rows.map(r=>r.map(q).join(',')).join('\r\n');}
+function dataBox(){const b=el('div',{class:'databox'});b.append(el('h3',{},'הורדת הנתונים'));
+  b.append(el('p',{class:'note'},'כל המקומות במפה של '+CFG.full+' בקובץ אחד (CSV, נפתח באקסל), עם קואורדינטות ומקור לכל שורה. בלי עסקים, בלי שמות של גופים מפעילים ובלי טלפונים של מעונות. נתוני OpenStreetMap: © תורמי OpenStreetMap, ברישיון ODbL.'));
+  const bt=el('button',{class:'iconbtn',type:'button',style:'margin:2px 0 18px'},'הורדת קובץ הנתונים');bt.onclick=()=>{try{const u=URL.createObjectURL(new Blob(['\ufeff'+dataRows()],{type:'text/csv;charset=utf-8'}));const a=el('a',{href:u,download:'parentsportal-'+CFG.slug+'.csv'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);track('data',null,CFG.slug);}catch(e){toast('ההורדה לא הצליחה בדפדפן הזה');}};
+  b.append(bt);return b;}
 function ferr(field,msgEl,text){field.setAttribute('aria-invalid','true');msgEl.textContent=text;}
 function fclr(field,msgEl){field.removeAttribute('aria-invalid');msgEl.textContent='';}
 function contactForm(){
