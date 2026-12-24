@@ -98,7 +98,8 @@ h1 span{display:block}h1 .c1{color:var(--red)}h1 .c2{color:var(--blue)}
  .bands{grid-column:2;grid-row:1/span 2;margin:0;grid-template-columns:repeat(6,1fr)}
  .band{grid-column:span 2;min-height:150px}.band:nth-child(-n+2){grid-column:span 3}
  .band b{font-size:2.9rem}
- .cities{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;align-items:start}
+ .cities{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0 32px;align-items:start}
+ .row{grid-template-columns:minmax(0,300px) 44px;justify-content:start;column-gap:16px}
  .row:hover .n{text-decoration:underline;text-underline-offset:4px}
 }
 </style>
