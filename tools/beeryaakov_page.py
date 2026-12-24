@@ -61,7 +61,7 @@ CITY = {
     'full': 'באר יעקב', 'lat0': 31.9375, 'lon0': 34.835,
     'src': {'g': 'עיריית באר יעקב, מאתר העירייה ומפת העירייה', 'm': 'משרד הבריאות, מאתר טיפות החלב', 'o': 'OpenStreetMap',
             'e': 'משרד החינוך, איתור מעונות יום בפיקוח', 'u': 'הצעת גולשים, אושרה על ידי מנהל המפה'},
-    'keys': {'state': 'bykids1', 'theme': 'pp-theme', 'intro': 'bykids-intro'},
+    'keys': {'state': 'beykids1', 'theme': 'pp-theme', 'intro': 'beykids-intro'},
     'code': 'BYK1', 'main': 'r', 'names': {'r': 'באר יעקב'}, 'multi': False,
     'zoneKind': {'r': 'מתחם גנים'},
     'inCity': 'בבאר יעקב',
