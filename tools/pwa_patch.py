@@ -50,7 +50,7 @@ def patch_city(path):
         s = sub_once(s, MENU_OLD, MENU_NEW, 'menu item', path)
     if HOMEBTN_NEW not in s:
         s = sub_once(s, HOMEBTN_OLD, HOMEBTN_NEW, 'home button', path)
-    if PRIV_NEW not in s:
+    if 'href=\\"/privacy/' not in s:  # any wording that already links to the policy is fine
         s = sub_once(s, PRIV_OLD, PRIV_NEW, 'privacy paragraph', path)
     open(path, 'w', encoding='utf-8').write(s)
 
