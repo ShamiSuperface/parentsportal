@@ -4,6 +4,7 @@
 - A place that OpenStreetMap maps but an official list also has (a name, an address or equipment from the authority) gets chk:1 in the
   data, and does not show the line. CHECKED below is the list of these places. A new city with such places needs a line there.
 - Counted as "missing" with the place type and name, like calls and navigation.
+- REMOVED: places the portal manager confirmed do not exist. They are taken out of the data again after every rebuild.
 Idempotent. Run from the repository root, also after a data refresh or a new city: python3 tools/osm_unverified_patch.py"""
 import json, re, sys
 
@@ -24,6 +25,9 @@ CHECKED = {
     # the park is on the council's shelter list; the community centre is also on GovMap
     'savyon': lambda p: p['n'] in ('פארק הציפורים', 'גן שעשועים בפארק הציפורים', 'מרכז קהילתי סביון'),
 }
+
+# city: (type, x, y) of an OpenStreetMap place. A rebuild can move a point by a metre, so the match is within 5 m
+REMOVED = {'tel-aviv': [('play', 660, -1975)]}  # OSM node 5766578007, יד אליהו, 25.12.2026
 
 CSS = ".misslink{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:700}\n"
 JS = """/* a place that only OpenStreetMap has: say so, and let a parent report that it is not there */
@@ -48,6 +52,16 @@ for c in CITIES:
     d = json.loads(raw)
     rule = CHECKED.get(c, lambda p: False)
     new = raw
+    for k, x, y in REMOVED.get(c, []):
+        for p in [p for p in d['pts'] if p['c'] == k and p.get('src') == 'o' and abs(p['x'] - x) <= 5 and abs(p['y'] - y) <= 5]:
+            old = next((t for t in (json.dumps(p, ensure_ascii=False, separators=(',', ':')), json.dumps(p, ensure_ascii=False)) if new.count(t) == 1), None)
+            if not old:
+                sys.exit(f'{f}: point to remove not found in the text: {p}')
+            i = new.index(old)
+            j = i + len(old)
+            new = new[:i] + new[j:].lstrip(', ') if new[j] == ',' else new[:i].rstrip(', ') + new[j:]
+            d['pts'].remove(p)
+            print(c, 'removed', p)
     marked = 0
     for p in d['pts']:
         if p.get('src') != 'o' or not rule(p):
