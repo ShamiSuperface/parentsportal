@@ -13,7 +13,11 @@ import json, re
 
 NOTE = ('בעיר מעורבת הרשות המקומית יכולה לקבוע לוח משותף, באישור משרד החינוך. לא מצאנו לוח מקומי באתר העירייה, '
         'ולכן ודאו את הימים מול הגן או המעון.')
-HOL = {'lod': {'note': NOTE}, 'ramla': {'note': NOTE}}
+# Tel Aviv-Yafo, read on 25.12.2026: https://www.tel-aviv.gov.il/Residents/Education/Pages/KindergartenList.aspx links to the
+# ministry calendar, and the city calendar for afternoon care (same page, PDF) follows the Jewish holidays only.
+TLV = ('הלוח הזה מתאים לגנים ולמעונות של החינוך הערבי ביפו. העירייה מפנה ללוח של משרד החינוך, ולא מצאנו באתר שלה לוח נפרד ליפו. '
+       'לוח הצהרונים של העירייה בנוי לפי חגי ישראל, ולכן ודאו מול הגן גם את ימי הצהרון.')
+HOL = {'lod': {'note': NOTE}, 'ramla': {'note': NOTE}, 'tel-aviv': {'note': TLV}}
 
 # [name, first day, last day, note]. all: every kindergarten or daycare. mus: Muslim holidays.
 # chr: Christian holidays, [name, Western from, to, Eastern from, to]
