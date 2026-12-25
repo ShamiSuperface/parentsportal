@@ -3,7 +3,8 @@ Before: choosing "עסקים לגיל הרך" showed an empty map, and the choos
 After: a card on the map shows the remote service, and the chooser says "1 שירות מרחוק".
 Usage: python3 tools/remote_card_patch.py   (run from the repo root; safe to run twice)"""
 
-CITIES = ['ramat-gan', 'rishon-lezion', 'holon', 'bat-yam']
+import json
+CITIES = [c['slug'] for c in json.load(open('cities.json', encoding='utf-8'))]  # every city (25.12.2026)
 
 CSS = '''#remotecard{position:absolute;top:12px;right:12px;left:auto;width:min(420px,calc(100% - 174px));z-index:3;display:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-inline-start:5px solid var(--c-biz);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow);text-align:right}
 #remotecard .rk{font-size:.8rem;font-weight:700;color:var(--muted);margin:0 0 2px;padding-inline-end:36px}
