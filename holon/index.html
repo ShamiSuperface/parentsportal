@@ -412,7 +412,7 @@ h2[tabindex="-1"]:focus{outline:none}
 .vactbl th{text-align:right;color:var(--muted);font-weight:600;font-size:.82rem;padding:4px 6px;border-bottom:1px solid var(--line)}
 .vactbl td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top;font-variant-numeric:tabular-nums}
 .vactbl td .rs{display:block}
-.vactbl tr.past td{opacity:.45}
+.vactbl tr.past td,.vactbl tr.past td *{color:var(--muted);font-weight:400}
 .vactbl tr.next td{background:color-mix(in srgb,var(--c-play) 14%,var(--surface))}
 /* desktop: let the page scroll when the window is short */
 @media (min-width:821px){body{overflow-y:auto}main{flex:1 0 0px;min-height:520px}.panelbody{overscroll-behavior-y:auto}}
@@ -1237,11 +1237,14 @@ q.addEventListener('focus',()=>{if(isMobile())setTimeout(()=>{q.scrollIntoView({
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(sugg.style.display==='block')posSugg();});
 const streets=[...new Set([...Object.keys(D.addr),...Object.keys(D.streets)])];
 const norm=s=>s.replace(/["'״׳`]/g,'').replace(/\s+/g,' ').trim();
-const SN=streets.map(s=>[s,norm(s)]);
+const fold=s=>norm(s).replace(/[-־]/g,' ').replace(/\s+/g,' ').replace(/ו+/g,'ו').replace(/י+/g,'י').trim(); // one form for וו/ו, יי/י and a hyphen
+const SN=streets.map(s=>[s,norm(s),fold(s)]);
+function streetMatch(name){const fn=fold(name),rk=([s,n,f])=>n.startsWith(name)?0:n.includes(name)?1:f.startsWith(fn)?2:3;
+  return SN.filter(([s,n,f])=>n.includes(name)||(fn&&f.includes(fn))).sort((a,b)=>rk(a)-rk(b)||a[1].length-b[1].length);}
 let items=[], hi=-1;
 function nearNum(ad,num){const n=parseInt(num);if(!(n>0))return null;let b=null,bd=1e9;for(const a of ad){const m=parseInt(a[0]);if(!(m>0)||m%2!==n%2)continue;const d=Math.abs(m-n);if(d<bd){bd=d;b=a;}}return b&&bd<=6?b:null;}
 function addrMatch(v){const raw=norm(v);if(raw.length<2)return [];const m=raw.match(/^(.*?)\s*(\d+\S*)?$/);const name=m[1].trim(),num=m[2];const out=[];
-  SN.filter(([s,n])=>n.includes(name)).sort((a,b)=>(a[1].startsWith(name)?0:1)-(b[1].startsWith(name)?0:1)||a[1].length-b[1].length).slice(0,7).forEach(([s])=>{const ad=D.addr[s];
+  streetMatch(name).slice(0,7).forEach(([s])=>{const ad=D.addr[s];
     if(num&&ad){const hit=ad.find(a=>a[0]===num)||ad.find(a=>parseInt(a[0])===parseInt(num))||nearNum(ad,num);if(hit){out.push({t:s+' '+hit[0],k:'כתובת',x:hit[1],y:hit[2]});return;}}
     let pt;if(ad){const sx=ad.reduce((a,b)=>a+b[1],0)/ad.length,sy=ad.reduce((a,b)=>a+b[2],0)/ad.length;pt=ad.reduce((best,a)=>Math.hypot(a[1]-sx,a[2]-sy)<Math.hypot(best[1]-sx,best[2]-sy)?a:best);pt=[pt[1],pt[2]];}else pt=D.streets[s];
     if(pt)out.push({t:s,k:num?'רחוב (המספר לא נמצא)':'רחוב',x:pt[0],y:pt[1]});});
@@ -1331,7 +1334,7 @@ function search(){
   const raw=norm(q.value); if(raw.length<2){sugg.style.display='none';return;}
   const m=raw.match(/^(.*?)\s*(\d+\S*)?$/); const name=m[1].trim(), num=m[2];
   items=[];
-  SN.filter(([s,n])=>n.includes(name)).sort((a,b)=>(a[1].startsWith(name)?0:1)-(b[1].startsWith(name)?0:1)||a[1].length-b[1].length).slice(0,6).forEach(([s])=>{
+  streetMatch(name).slice(0,6).forEach(([s])=>{
     const ad=D.addr[s];
     if(num&&ad){const hit=ad.find(a=>a[0]===num)||ad.find(a=>parseInt(a[0])===parseInt(num))||nearNum(ad,num);if(hit){items.push({t:s+' '+hit[0],k:'כתובת',go:()=>{setHome(hit[1],hit[2],s+' '+hit[0]);toMap();}});return;}}
     let pt; if(ad){const sx=ad.reduce((a,b)=>a+b[1],0)/ad.length, sy=ad.reduce((a,b)=>a+b[2],0)/ad.length; pt=ad.reduce((best,a)=>Math.hypot(a[1]-sx,a[2]-sy)<Math.hypot(best[1]-sx,best[2]-sy)?a:best); pt=[pt[1],pt[2]];} else pt=D.streets[s];
