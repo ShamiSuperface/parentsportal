@@ -1,6 +1,9 @@
 """Build the Kfar Shmaryahu data and walk blocks from raw sources.
 Usage: python3 tools/kfarshmaryahu_build.py RAW_DIR OUT_DIR
-Sources, collected on 24-25.12.2026 (the council links to the Herzliya gis-net map, which the cloud cannot reach):
+Sources, collected on 24-25.12.2026:
+- gis_addr.txt: 51 house numbers missing from GovMap, "street number lat,lon" as 1e-5 degrees after 32 and 34, from the
+  Herzliya gis-net map the council links to (https://v5.gis-net.co.il/v5/Hertzeliya, service Herzliya/herzliya_main_date1,
+  layer 13, read in a browser; the cloud cannot reach it). Its kindergarten (83) and shelter (105) layers cover Herzliya only.
 - ganim.tsv: the council's education pages https://kfar-shemaryahu.muni.il/125/ (3 kindergartens: name, level, phone; staff
   names not collected). Address: the council's defibrillator page puts the kindergarten cluster at HaOranim 17. Codes and
   streams: the Education Ministry institutions table of 5.10.2026, as shown at babiesmall.co.il.
@@ -213,6 +216,9 @@ for v in json.load(open(os.path.join(RAW, 'govmap.json'), encoding='utf-8')).val
         addr[st].setdefault(m.group(2) + m.group(3), (x, y))
     elif v['k'] == 'street' and t != 'אביב':
         streets.setdefault(GV_FIX.get(t, t), [x, y])
+for t in open(os.path.join(RAW, 'gis_addr.txt'), encoding='utf-8').read().strip().split('|'):
+    st, n, la, lo = re.match(r'(.+) (\d+) (\d+),(\d+)$', t).groups()
+    addr[st].setdefault(n, P(32 + int(la) / 1e5, 34 + int(lo) / 1e5))
 OSM_ADDR = {}
 for e in ov('addr.json'):
     t = e.get('tags') or {}
@@ -388,8 +394,6 @@ for m in M:
         p['warn'] = 1
     if nm == 'כפר שמריהו':
         p['n'] = 'ניוטון כפר שמריהו'
-    if a == 'האורנים 17':  # not in the GovMap house numbers; same compound as the kindergartens
-        g = P(32.19401, 34.81969) + (2, 'האורנים')
     if g:
         p['x'], p['y'] = spread(g[0], g[1])
         if g[2]:
