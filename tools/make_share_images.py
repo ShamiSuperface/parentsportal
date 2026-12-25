@@ -5,8 +5,8 @@ Writes <slug>/share.jpg and share.jpg at the root (pass 'home' alone to render o
 import json, re, os, sys, tempfile, subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# every city in cities.json (the one list of cities). A shorter name only where the full one is too long for the card
-SHORT = {'modiin': 'מודיעין מכבים רעות'}
+# every city in cities.json (the one list of cities). Another name only where the full one is too long for the card, or unclear alone
+SHORT = {'modiin': 'מודיעין מכבים רעות', 'azor': 'מועצת אזור'}
 CITIES = [(c['slug'], SHORT.get(c['slug'], c['name'])) for c in json.load(open(os.path.join(ROOT, 'cities.json'), encoding='utf-8'))]
 COLORS = {'gan': '#d1495b', 'daycare': '#e07a1f', 'tipa': '#2f7fc1', 'play': '#c99400', 'garden': '#2e9e4f',
           'comm': '#7a4fb5', 'shelter': '#3b3f46', 'biz': '#c2417a'}
