@@ -256,8 +256,14 @@ def key(s):
     return ' '.join(sorted(wnorm(w) for w in ws))
 
 
+# an OpenStreetMap street that is another spelling of a GovMap street is dropped
+GVK = {key(k) for k in addr_out if k not in OSM_ADDR}
+dup = [k for k in OSM_ADDR if k in addr_out and key(k) in GVK]
+print('address spellings dropped:', dup)
+for k in dup:
+    del addr_out[k]
 SK = collections.defaultdict(list)
-for nm in set(addr_out) | set(streets):
+for nm in sorted(set(addr_out) | set(streets)):
     if nm not in SK[key(nm)]:
         SK[key(nm)].append(nm)
 
