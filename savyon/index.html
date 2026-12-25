@@ -407,6 +407,7 @@ h2[tabindex="-1"]:focus{outline:none}
 .vacbar[hidden]{display:none}
 .vacbar .vacic{width:12px;height:12px;border-radius:50% 50% 50% 0;background:var(--c-play);flex:none}
 .vacbar .linkbtn{min-height:32px;padding:2px 4px;font-size:.9rem;margin-inline-start:auto}
+.vacsec{display:block}.vach{margin:12px 0 2px;font-size:.92rem}
 .vacbox{margin-top:14px;border-top:1px solid var(--line);padding-top:4px}
 .vactbl{width:100%;border-collapse:collapse;font-size:.9rem;margin:6px 0}
 .vactbl th{text-align:right;color:var(--muted);font-weight:600;font-size:.82rem;padding:4px 6px;border-bottom:1px solid var(--line)}
@@ -972,23 +973,43 @@ function regBox(open){const d=el('details',{class:'regbox'});if(open)d.open=true
 const HOLI={"gan": [["ראש השנה", "2026-09-11", "2026-09-13", "2026-09-14", ""], ["יום כיפור וסוכות", "2026-09-20", "2026-10-03", "2026-10-04", "חופשה רצופה מיום כיפור ועד אחרי שמחת תורה"], ["חנוכה", "2026-12-06", "2026-12-12", "2026-12-13", ""], ["פורים", "2027-03-23", "2027-03-24", "2027-03-25", ""], ["פסח", "2027-04-13", "2027-04-28", "2027-04-29", ""], ["יום העצמאות", "2027-05-12", "2027-05-12", "2027-05-13", ""], ["ל״ג בעומר", "2027-05-25", "2027-05-25", "2027-05-26", "המקורות חלוקים אם זה יום חופש בגנים. כדאי לברר מול הגננת"], ["שבועות", "2027-06-10", "2027-06-12", "2027-06-13", ""], ["החופש הגדול", "2027-07-01", "2027-08-31", "2027-09-01", "יום הלימודים האחרון: 30.6.2027"]], "day": [["ראש השנה", "2026-09-11", "2026-09-13", "2026-09-14", ""], ["יום כיפור", "2026-09-20", "2026-09-21", "2026-09-22", ""], ["סוכות", "2026-09-25", "2026-09-26", "2026-09-27", "ועוד יום או שניים בחול המועד, לפי בחירת המעון"], ["הושענא רבה ושמחת תורה", "2026-10-02", "2026-10-03", "2026-10-04", ""], ["חנוכה", "2026-12-10", "2026-12-11", "2026-12-13", ""], ["פורים", "2027-03-23", "2027-03-23", "2027-03-24", ""], ["פסח", "2027-04-19", "2027-04-28", "2027-04-29", ""], ["יום העצמאות", "2027-05-12", "2027-05-12", "2027-05-13", "ביום הזיכרון, 11.5, ייתכן יום פעילות מקוצר"], ["שבועות", "2027-06-10", "2027-06-11", "2027-06-13", ""], ["חופשת הקיץ", "2027-08-10", "2027-08-31", "2027-09-01", "יום הפעילות האחרון: 9.8.2027"]]};
 const vD=s=>new Date(s+'T00:00:00');const vF=s=>{const d=vD(s);return d.getDate()+'.'+(d.getMonth()+1);};
 const vR=(a,b)=>a===b?vF(a):vF(a)+' עד '+vF(b);
-function vacBox(){const w=el('div',{class:'vacbox',id:'vacbox'});w.append(el('h4',{},'חופשות בשנת תשפ״ז'));
+/* holidays: Arab society */
+const HOLI_AR={"gan":{"all":[["חופשת החורף","2026-12-24","2027-01-08",""],["חופשת האביב","2027-03-28","2027-04-11","בשבוע של 6 ימים עד 13.4. בגן מוכר שאינו רשמי: עד 13.4, ובשבוע של 6 ימים עד 15.4"],["יום העצמאות","2027-05-12","2027-05-12",""],["החופש הגדול","2027-07-01","2027-08-31","יום הלימודים האחרון: 30.6.2027"]],"mus":[["הולדת הנביא","2026-08-25","2026-08-26","בחופש הגדול"],["עליית הנביא (אל־אסראא ואל־מעראג׳)","2027-01-05","2027-01-06","בתוך חופשת החורף"],["עיד אל־פיטר","2027-03-09","2027-03-12",""],["עיד אל־אדחא","2027-05-16","2027-05-20",""],["ראש השנה ההיג׳רי","2027-06-05","2027-06-06",""]],"chr":[["חג הצלב","2026-09-14","2026-09-14","2026-09-27","2026-09-27"],["חג המולד","2026-12-24","2026-12-26","2027-01-06","2027-01-08"],["ראש השנה האזרחי","2027-01-01","2027-01-01","2027-01-14","2027-01-14"],["ההתגלות","2027-01-06","2027-01-06","2027-01-19","2027-01-19"],["יום ראשון של הדקלים","2027-03-21","2027-03-21","2027-04-25","2027-04-25"],["יום שישי הטוב","2027-03-26","2027-03-26","2027-04-30","2027-04-30"],["חג הפסחא","2027-03-28","2027-03-30","2027-05-02","2027-05-04"],["עליית ישו","2027-05-06","2027-05-06","2027-06-10","2027-06-10"],["חג השבועות הנוצרי","2027-05-16","2027-05-17","2027-06-20","2027-06-21"]],"ram":"ברמדאן, החל ב־8.2.2027, יום הלימודים בגנים מסתיים ב־13:00, וביום לימודים ארוך ב־14:00.","src":[["לוח החופשות של משרד החינוך לגנים ולבתי ספר בחברה הערבית","https://apps.education.gov.il/mankal/Hodaa.aspx?siduri=365"],["הלוח למוסדות מוכרים שאינם רשמיים","https://apps.education.gov.il/mankal/Hodaa.aspx?siduri=366"]]},"day":{"all":[["יום העצמאות","2027-05-12","2027-05-12","ביום הזיכרון, 11.5, הפעילות עד 12:00"],["חופשת הקיץ","2027-08-11","2027-08-31","שנת הפעילות מסתיימת ב־10.8.2027"]],"mus":[["עליית הנביא (אל־אסראא ואל־מעראג׳)","2027-01-05","2027-01-05",""],["עיד אל־פיטר","2027-03-09","2027-03-12",""],["עיד אל־אדחא","2027-05-16","2027-05-20",""],["ראש השנה ההיג׳רי","2027-06-05","2027-06-05",""]],"chr":[["חג המולד","2026-12-25","2026-12-26","2027-01-07","2027-01-08"],["ראש השנה האזרחי","2027-01-01","2027-01-01","2027-01-14","2027-01-14"],["ההתגלות","2027-01-06","2027-01-06","2027-01-19","2027-01-19"],["יום ראשון של הדקלים","2027-03-21","2027-03-21","2027-04-25","2027-04-25"],["חג הפסחא","2027-03-26","2027-03-29","2027-04-30","2027-05-03"],["עליית ישו","2027-05-06","2027-05-06","2027-06-10","2027-06-10"],["חג השבועות הנוצרי","2027-05-16","2027-05-17","2027-06-20","2027-06-21"]],"ram":"ברמדאן, החל ב־8.2.2027, יום הפעילות מסתיים ב־14:00, ובמעון עם שעות נוספות ב־15:00.","src":[["לוח משרד החינוך למעונות יום בחברה הלא יהודית","https://meyda.education.gov.il/files/PreSchool/maonot/not-jewish2026-2027.pdf"]]}};
+function vacArab(k){const A=HOLI_AR[k],w=el('div',{});const now=new Date();now.setHours(0,0,0,0);
+  const tbl=(heads,rows,last)=>{let nx=false;const t=el('table',{class:'vactbl'},el('tr',{},heads.map(h=>el('th',{},h))));
+    rows.forEach(r=>{const past=vD(last(r))<now,n=!past&&!nx;if(n)nx=true;t.append(el('tr',{class:past?'past':n?'next':''},el('td',{},el('b',{},r[0]),r.length===4&&r[3]?el('span',{class:'rs'},r[3]):null),el('td',{},vR(r[1],r[2])),r.length===5?el('td',{},vR(r[3],r[4])):null));});return t;};
+  w.append(el('p',{class:'note'},CFG.hol.note));
+  w.append(el('h5',{class:'vach'},k==='gan'?'בכל הגנים':'בכל המעונות'),tbl(['חופשה','ימי החופש'],A.all,r=>r[2]));
+  w.append(el('h5',{class:'vach'},'חגים מוסלמיים'),tbl(['חג','ימי החופש'],A.mus,r=>r[2]),el('p',{},A.ram));
+  w.append(el('h5',{class:'vach'},'חגים נוצריים'),tbl(['חג','לוח מערבי','לוח מזרחי'],A.chr,r=>r[4]>r[2]?r[4]:r[2]));
+  if(k==='gan')w.append(el('p',{class:'note'},'ביפו, ברמלה ובלוד יש גם יום חופש לנוצרים במאר ג׳רייס, 16.11.2026.'));
+  w.append(el('p',{class:'note'},'החגים ניתנים לפי העדה, ולכן הימים משתנים בין מסגרות. מועדי החגים המוסלמיים כפופים להודעה סופית.'));
+  A.src.forEach(([t,h])=>w.append(el('p',{},el('a',{href:h,rel:'noopener noreferrer'},t+' ↗'))));return w;}
+/* end holidays: Arab society */
+function vacBox(){const w=el('div',{class:'vacbox',id:'vacbox'});w.append(el('h4',{},'חופשות בשנת תשפ״ז'));let sec='he';
   const tg=el('div',{class:'yrs',role:'group','aria-label':'סוג מסגרת'});const tb=el('div');let cur='gan';
-  const draw=()=>{tb.replaceChildren();const now=new Date();now.setHours(0,0,0,0);let nextMarked=false;
+  const draw=()=>{tb.replaceChildren();if(sec==='ar'){tb.append(vacArab(cur));return;}const now=new Date();now.setHours(0,0,0,0);let nextMarked=false;
     const tbl=el('table',{class:'vactbl'});tbl.append(el('tr',{},el('th',{},'חופשה'),el('th',{},'ימי החופש'),el('th',{},'חוזרים')));
     HOLI[cur].forEach(([n,f,t,b,note])=>{const past=vD(t)<now;const nx=!past&&!nextMarked;if(nx)nextMarked=true;
       const tr=el('tr',{class:past?'past':nx?'next':''},el('td',{},el('b',{},n),note?el('span',{class:'rs'},note):null),el('td',{},vR(f,t)),el('td',{},vF(b)));tbl.append(tr);});
-    tb.append(tbl);tb.append(el('p',{class:'note'},cur==='gan'?'לפי לוח החופשות של משרד החינוך לגני ילדים. רשויות מקומיות מוסיפות לפעמים ימי חופש משלהן.':'לפי לוח משרד החינוך למעונות יום מפוקחים. מעונות פרטיים ומשפחתונים קובעים לפעמים אחרת, אז כדאי לוודא מול המעון.'));};
+    tb.append(tbl);if(CFG.hol)tb.append(el('p',{class:'note'},'הלוח הזה הוא של החברה היהודית. בגנים ובמעונות של החברה הערבית הימים שונים.'));tb.append(el('p',{class:'note'},cur==='gan'?'לפי לוח החופשות של משרד החינוך לגני ילדים. רשויות מקומיות מוסיפות לפעמים ימי חופש משלהן.':'לפי לוח משרד החינוך למעונות יום מפוקחים. מעונות פרטיים ומשפחתונים קובעים לפעמים אחרת, אז כדאי לוודא מול המעון.'));};
   [['gan','גני ילדים'],['day','מעונות יום']].forEach(([k,l])=>{const b=el('button',{class:'f',type:'button','aria-pressed':String(k===cur)},l);b.onclick=()=>{cur=k;tg.querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));draw();};tg.append(b);});
+  if(CFG.hol){const sg=el('div',{class:'yrs',role:'group','aria-label':'לוח חופשות'});
+    [['he','חברה יהודית'],['ar','חברה ערבית']].forEach(([k,l])=>{const b=el('button',{class:'f',type:'button','aria-pressed':String(k===sec)},l);b.onclick=()=>{sec=k;sg.querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));draw();};sg.append(b);});
+    w.append(el('p',{},'בעיר יש שני לוחות חופשה שונים. בחרו את הלוח של הגן או המעון:'),sg);}
   draw();w.append(tg,tb);return w;}
 function renderVacBar(){const bar=document.getElementById('vacbar');if(!bar)return;const now=new Date();now.setHours(0,0,0,0);const lim=new Date(now.getTime()+21*864e5);
-  const pick=L=>L.find(([n,f,t])=>vD(t)>=now&&vD(f)<=lim);const g=pick(HOLI.gan),d=pick(HOLI.day);if(!g&&!d){bar.hidden=true;return;}
+  const pick=L=>L.find(([n,f,t])=>vD(t)>=now&&vD(f)<=lim);const g=pick(HOLI.gan),d=pick(HOLI.day);
+  const ar=k=>CFG.hol?pick([...HOLI_AR[k].all,...HOLI_AR[k].mus].sort((a,b)=>vD(a[1])-vD(b[1]))):null,ag=ar('gan'),ad=ar('day');if(!g&&!d&&!ag&&!ad){bar.hidden=true;return;}
   const lead=x=>{const f=vD(x[1]);if(f<=now)return 'עכשיו';const n=Math.round((f-now)/864e5);return n===1?'מחר':'בעוד '+n+' ימים';};
-  const first=[g,d].filter(Boolean).sort((a,b)=>vD(a[1])-vD(b[1]))[0];
-  const parts=[];if(g)parts.push('בגנים '+vR(g[1],g[2]));if(d)parts.push('במעונות '+vR(d[1],d[2]));
-  const nm=(g&&d&&g[0]!==d[0])?g[0]+' / '+d[0]:first[0];
+  const line=(g,d)=>{const first=[g,d].filter(Boolean).sort((a,b)=>vD(a[1])-vD(b[1]))[0];
+    const parts=[];if(g)parts.push('בגנים '+vR(g[1],g[2]));if(d)parts.push('במעונות '+vR(d[1],d[2]));
+    const nm=(g&&d&&g[0]!==d[0])?g[0]+' / '+d[0]:first[0];return [el('b',{},lead(first)+': '+(/^חופשת |^החופש /.test(nm)?'':'חופשת ')+nm),' · '+parts.join(' · ')];};
+  const one=(t,x,rest)=>el('span',{class:'vacsec'},el('b',{},t+', '+lead(x)+': '),x[0]+' '+rest);
+  const sec=(t,g,d)=>g&&d&&g[0]===d[0]&&g[1]===d[1]?[one(t,g,g[2]===d[2]?vR(g[1],g[2]):'· בגנים '+vR(g[1],g[2])+' · במעונות '+vR(d[1],d[2]))]:[g&&one(t,g,'בגנים '+vR(g[1],g[2])),d&&one(t,d,'במעונות '+vR(d[1],d[2]))].filter(Boolean);
+  const L=CFG.hol?el('span',{},sec('חברה יהודית',g,d),sec('חברה ערבית',ag,ad)):el('span',{},...line(g,d));
   const more=el('button',{class:'linkbtn',type:'button'},'כל החופשות');more.onclick=()=>{openReg();setTimeout(()=>{const v=document.getElementById('vacbox');if(v)v.scrollIntoView({block:'start',behavior:'smooth'});},350);};
-  bar.replaceChildren(el('span',{class:'vacic','aria-hidden':'true'}),el('span',{},el('b',{},lead(first)+': חופשת '+nm),' · '+parts.join(' · ')),more);bar.hidden=false;}
+  bar.replaceChildren(el('span',{class:'vacic','aria-hidden':'true'}),L,more);bar.hidden=false;}
 function favBox(){const L=P.filter(p=>isFav(p));if(!L.length)return document.createTextNode('');
   const s=el('div',{class:'sec'},el('h3',{},'★ הרשימה שלי ('+L.length+')'));L.forEach(p=>s.append(row(p)));
   s.append(el('p',{class:'note'},'מקומות ששמרתם כדי להשוות ולהתקשר. הרשימה נשמרת בדפדפן הזה בלבד.'));return s;}
