@@ -128,6 +128,7 @@ aside{width:380px;flex:none;background:var(--surface);border-inline-start:1px so
 .badge{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--paper);align-self:flex-start}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:.95rem}
 dt{color:var(--muted)} dd{margin:0} dd a{color:var(--accent);font-weight:700}
+.misslink{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:700}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .actions a{flex:1;text-align:center;text-decoration:none;font-weight:700;border-radius:10px;padding:9px 10px;border:1.5px solid var(--accent);color:var(--accent);min-width:110px}
 .actions a.primary{background:var(--accent);color:var(--surface)}
@@ -855,6 +856,9 @@ function phoneEl(n,waText){const d=n.replace(/[^0-9]/g,'');const w=el('span',{cl
   if(/^05/.test(d))w.append(el('a',{class:'mini',href:'https://wa.me/972'+d.slice(1)+(waText?'?text='+encodeURIComponent(waText):''),rel:'noopener noreferrer','aria-label':'הודעת WhatsApp אל '+n},'WhatsApp'));
   return w;}
 const OWN_ORG=new RegExp("ע[\"'״]{1,2}ר|^רשת(?=$|[\\s\\-–\"'״),.])|(?:^|[\\s\\-–\"'״(])רשת(?=$|[\\s\\-–\"'״),.])|^עיריי?ת |נעמ[\"'״]{1,2}ת|חב[\"'״]{1,2}ד|מתנ[\"'״]?ס| ער$|עמות|מועצה|החברה |ויצו|אמונה|קופת חולים|שירותי בריאות|מכבי|משרד ה|מוסדות|הסתדרות|איגוד|אגודת|אגודה|ארגון|מעונות|^ועד |מפעלי|ישיבת|ישיבה|קהילה|קהילתי|אוניברסיטה|בישראל|חינוך");const ownOk=v=>!!v&&OWN_ORG.test(v);
+/* a place that only OpenStreetMap has: say so, and let a parent report that it is not there */
+function osmNote(p){const t=['דיווח לפורטל הגיל הרך - '+CFG.full,'המקום לא קיים: '+p.n,'סוג: '+CAT[p.c].one];if(p.a)t.push('כתובת: '+p.a);t.push('מיקום במפה: https://www.google.com/maps?q='+(+p.lat).toFixed(6)+','+(+p.lon).toFixed(6));
+  return el('span',{},'OpenStreetMap, לא אומת מול הרשות',el('br'),el('a',{class:'misslink',href:'https://wa.me/'+WA+'?text='+encodeURIComponent(t.join('\n')),rel:'noopener noreferrer'},'המקום לא קיים? דווחו ב־WhatsApp'));}
 function detail(p){if(trkLastCard!==p){trkLastCard=p;track('card',p.c,p.n);}
   const c=CAT[p.c]; const card=el('div',{class:'card'});
   const sw=swatch(p.c,14);sw.className='sw';
@@ -881,6 +885,7 @@ function detail(p){if(trkLastCard!==p){trkLastCard=p;track('card',p.c,p.n);}
   if(p.ph2) add('טלפון נוסף',phoneEl(p.ph2));
   if(p.web)add('אתר',el('a',{href:p.web,rel:'noopener noreferrer'},p.dev?'דף המרכז באתר העירייה':p.web.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'')));
   if(state.home&&!p.noLoc){const d=dist(p,state.home);add('מרחק הליכה',fmtD(d)+', כ־'+walkMin(d)+' דק׳');}
+  if(p.src==='o'&&!p.chk)add('מקור',osmNote(p));
   card.append(dl);
   if(p.c==='daycare'||p.c==='gan'){const fb=el('button',{class:'favbtn',type:'button','aria-pressed':String(isFav(p))},isFav(p)?'★ ברשימה שלי':'☆ הוספה לרשימה שלי');fb.onclick=()=>{const k=pkey(p);if(isFav(p)){state.fav=state.fav.filter(x=>x!==k);toast('הוסר מהרשימה שלך');}else{state.fav.push(k);toast('נוסף לרשימה שלך. היא מופיעה בלשונית "קרוב אליי"');}save();render();};card.append(fb);}
   if(p.c==='daycare')card.append(p.ext?extBox(p):askBox(p));
@@ -1435,6 +1440,7 @@ document.addEventListener('click',e=>{const a=e.target&&e.target.closest?e.targe
   const adBox=a.closest('#remotecard[data-ad]');const sel=adBox?P[+adBox.dataset.ad]:state.sel!=null&&state.tab!=='info'&&a.closest('#body')?P[state.sel]:null;const cat=sel?sel.c:null,item=sel?sel.n:null;let d=h;try{d=decodeURIComponent(h);}catch(_){}
   if(h.startsWith('tel:'))track('call',cat,item);
   else if(a.id==='shareFab'||/^https:\/\/wa\.me\/\?text=/.test(h))track('share');
+  else if(a.classList.contains('misslink'))track('missing',cat,item);
   else if(h.indexOf('wa.me/'+WA)>=0)track(d.indexOf('לפרסם עסק')>=0?'biz':(d.indexOf('הצעה לפורטל')>=0?'suggest':'contact'));
   else if(/wa\.me\/972/.test(h))track('wa',cat,item);
   else if(/waze\.com|google\.[a-z.]+\/maps|maps\.google|maps\.apple|moovit/.test(h))track('nav',cat,item);
