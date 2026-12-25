@@ -37,6 +37,7 @@ YV = 'https://www.yavne.muni.il/%D7%A8%D7%99%D7%A9%D7%95%D7%9D-%D7%92%D7%A0%D7%9
 KE = 'https://kiryat-ekron.muni.il/%d7%9b%d7%9c-%d7%94%d7%9e%d7%99%d7%93%d7%a2-%d7%9c%d7%a7%d7%a8%d7%90%d7%aa-%d7%a8%d7%99%d7%a9%d7%95%d7%9d-%d7%a9%d7%a0%d7%aa-%d7%94%d7%9c%d7%99%d7%9e%d7%95%d7%93%d7%99%d7%9d-%d7%aa%d7%a9%d7%a4%d7%97/'
 MD = 'https://www.modiin.muni.il/magazine/eduinfo2027/index.html'
 HD = 'https://www.hadera.muni.il/%D7%94%D7%95%D7%93%D7%A2%D7%94-%D7%9C%D7%94%D7%95%D7%A8%D7%99%D7%9D-%D7%9C%D7%A7%D7%A8%D7%90%D7%AA-%D7%A4%D7%AA%D7%99%D7%97%D7%AA-%D7%94%D7%A8%D7%99%D7%A9%D7%95%D7%9D-%D7%9C%D7%9E%D7%95%D7%A1%D7%93/'
+AK = 'https://ashkelon.muni.gov.il/media/s1hht20h/%D7%92%D7%A0%D7%99_%D7%99%D7%9C%D7%93%D7%99%D7%9D_%D7%AA%D7%A9%D7%A4-%D7%97.pdf'
 AGAIN = 'צריך להירשם מחדש גם לילד שכבר לומד בגן עירוני.'
 
 # בלי קישור: נלקח קישור הרישום מפרטי הקשר של העיר (לפי LINK_ROWS)
@@ -77,6 +78,7 @@ REG = {
     'tel-mond': city('תל מונד', D30, exp=1),
     'kadima-zoran': city('קדימה-צורן', D30),
     'ashdod': city('אשדוד', '10.1.2027 בשעה 8:00 עד 31.1.2027', c='24.12.2026'),
+    'ashkelon': city('אשקלון', D30, [['חוברת הרישום לתשפ״ח, באתר העירייה', AK]], ['הרישום מקוון בלבד.', AGAIN]),
     'ramat-hasharon': city('רמת השרון', '10.1.2027 בשעה 14:00 עד 30.1.2027 בחצות', x=[AGAIN]),
     'kochav-yair': city('כוכב יאיר-צור יגאל', None),
     'azor': city('אזור', None),
