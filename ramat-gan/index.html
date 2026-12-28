@@ -577,7 +577,7 @@ let P=BASE.slice(); P.forEach((p,i)=>p.i=i);
 let EXTRA=[];
 function rebuild(){P=BASE.concat(EXTRA);P.forEach((p,i)=>p.i=i);CNT=counts();CATS.forEach(c=>{const n=document.querySelector('#chip-'+c.id+' .n');if(n)n.textContent=CNT[c.id]||0});if(state.sel!=null&&state.sel>=P.length)state.sel=null;draw();render();}
 const DEFAULT_ON=['gan','daycare','play','garden'];
-const state={on:Object.fromEntries(CATS.map(c=>[c.id,DEFAULT_ON.includes(c.id)])), age:null, special:true, home:null, homeLabel:'', sel:null, tab:'near'};
+const state={on:Object.fromEntries(CATS.map(c=>[c.id,DEFAULT_ON.includes(c.id)])), age:null, stream:null, special:true, home:null, homeLabel:'', sel:null, tab:'near'};
 try{const s=JSON.parse(localStorage.getItem(CFG.keys.state)||'null'); if(s&&s.on) Object.assign(state.on,s.on);}catch(e){}
 state.saved=[];state.recent=[];state.noStore=false;try{localStorage.setItem('rgk_t','1');if(localStorage.getItem('rgk_t')!=='1')state.noStore=true;localStorage.removeItem('rgk_t');}catch(e){state.noStore=true;}
 try{const s=JSON.parse(localStorage.getItem(CFG.keys.state)||'null');if(s){if(Array.isArray(s.saved))state.saved=s.saved;if(Array.isArray(s.recent))state.recent=s.recent;if(s.home){state.home=s.home;state.homeLabel=s.homeLabel||'הכתובת השמורה';}}}catch(e){}
@@ -586,7 +586,11 @@ const save=()=>{try{localStorage.setItem(CFG.keys.state,JSON.stringify({on:state
 const pkey=p=>p.c+':'+(p.sem||p.num||(Math.round(p.x)+','+Math.round(p.y)));
 const isFav=p=>state.fav.includes(pkey(p));
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove('on'),2200);}
-const visible=p=>{ if(!state.on[p.c]) return false; if(p.c==='gan'){ if(state.age && !(p.age||'').split(',').includes(String(state.age))) return false; if(!state.special && p.sp) return false;} if(p.c==='daycare'){ if(state.dc.lic==='ok'&&p.st!=='רישיון בתוקף') return false; if(state.dc.lic==='proc'&&p.st==='רישיון בתוקף') return false; if(state.dc.rec&&!p.rec) return false;} return true; };
+/* the stream of a kindergarten, for the filter. '' when the source names none */
+const STREAMS=[['m','ממלכתי'],['d','ממלכתי דתי'],['a','ערבי'],['h','חרדי'],['c','חב״ד'],['t','תורני']];
+const streamOf=p=>{const m=p.meg||'';return /ערבי/.test(m)?'a':/חרדי|אגודת ישראל/.test(m)?'h':/ממלכתי[ \-־]דתי|ממ["״]ד|^דתי/.test(m)?'d':/ממלכתי/.test(m)?'m':/חב["״]ד/.test(m)?'c':/תורני/.test(m)?'t':'';};
+const streamName=k=>(STREAMS.find(s=>s[0]===k)||['',''])[1];
+const visible=p=>{ if(!state.on[p.c]) return false; if(p.c==='gan'){ if(state.age && !(p.age||'').split(',').includes(String(state.age))) return false; if(state.stream && streamOf(p)!==state.stream) return false; if(!state.special && p.sp) return false;} if(p.c==='daycare'){ if(state.dc.lic==='ok'&&p.st!=='רישיון בתוקף') return false; if(state.dc.lic==='proc'&&p.st==='רישיון בתוקף') return false; if(state.dc.rec&&!p.rec) return false;} return true; };
 
 /* ---------- geometry ---------- */
 const dec=a=>{const o=[[a[0],a[1]]];for(let i=2;i<a.length;i+=2){const l=o[o.length-1];o.push([l[0]+a[i],l[1]+a[i+1]])}return o};
@@ -907,13 +911,16 @@ const row=p=>el('button',{class:'row',type:'button',onclick:()=>select(p.i,true)
   state.home&&!p.noLoc?el('span',{class:'rd'},fmtD(dist(p,state.home))):(p.noLoc?el('span',{class:'rd'},'מרחוק'):null));
 
 function ganFilters(){
-  const box=el('div',{class:'filters'});
+  const box=el('div',{class:'filters',role:'group','aria-label':'סינון לפי גיל וחינוך מיוחד'});
   (P.some(p=>p.c==='gan'&&p.age)?[[null,'כל הגילאים'],[3,'גיל 3'],[4,'גיל 4'],[5,'גיל 5']]:[]).forEach(([v,t])=>{const b=el('button',{class:'f',type:'button','aria-pressed':String(state.age===v)},t);b.onclick=()=>{state.age=v;draw();render()};box.append(b)});
   const sp=el('button',{class:'f',type:'button','aria-pressed':String(state.special)},'כולל גני חינוך מיוחד');sp.onclick=()=>{state.special=!state.special;draw();render()};box.append(sp);
+  const G=P.filter(p=>p.c==='gan'),has=STREAMS.filter(s=>G.some(p=>streamOf(p)===s[0])),sbox=has.length>1&&G.filter(p=>streamOf(p)).length*2>=G.length?el('div',{class:'filters',role:'group','aria-label':'סינון לפי זרם'}):null;
+  if(sbox)[[null,'כל הזרמים'],...has].forEach(([v,t])=>{const b=el('button',{class:'f',type:'button','data-stream':v||'all','aria-pressed':String(state.stream===v)},t);b.onclick=()=>{state.stream=v;draw();render()};sbox.append(b)});
+  const noS=state.stream?G.filter(p=>!streamOf(p)).length:0;
   const n=P.filter(p=>p.c==='gan'&&visible(p)).length;
-  const st=el('div',{class:'gstat'},el('span',{},(state.tab==='list'&&state.scope==='map'?'בכל העיר מוצגים עכשיו ':'במפה מוצגים עכשיו ')+n+' גני ילדים'+(state.age?' לגיל '+state.age:'')+(state.special?'':', בלי חינוך מיוחד')+'.'));
+  const st=el('div',{class:'gstat'},el('span',{},(state.tab==='list'&&state.scope==='map'?'בכל העיר מוצגים עכשיו ':'במפה מוצגים עכשיו ')+n+' גני ילדים'+(state.age?' לגיל '+state.age:'')+(state.stream?', זרם '+streamName(state.stream):'')+(state.special?'':', בלי חינוך מיוחד')+'.'+(noS?' ב־'+noS+' גנים הזרם לא צוין במקור, והם מופיעים רק תחת "כל הזרמים".':'')));
   if(isMobile()){const b=el('button',{class:'iconbtn',type:'button'},'↑ הצגה במפה');b.onclick=()=>{toMap()};st.append(b);}
-  const wrap=el('div',{},box,st);
+  const wrap=el('div',{},box,sbox,st);
   return wrap;
 }
 
@@ -1060,7 +1067,7 @@ function savedBox(){
 }
 /* ---------- panel ---------- */
 const body=document.getElementById('body');
-function updBadge(){const b=document.getElementById('fbadge');if(!b)return;const g=state.on.gan&&(state.age||!state.special);const d=state.on.daycare&&(state.dc.lic||state.dc.rec);const f=g||d;b.style.display=f?'flex':'none';if(!f)return;const t=[];if(g)t.push('גנים: '+(state.age?'גיל '+state.age:'כל הגילאים')+(state.special?'':', בלי חינוך מיוחד'));if(d)t.push('מעונות: '+[state.dc.lic==='ok'?'רישיון בתוקף':state.dc.lic==='proc'?'בתהליך רישוי':'',state.dc.rec?'מוכרים לסבסוד':''].filter(Boolean).join(', '));document.getElementById('fbtxt').textContent=t.join(' · ');}
+function updBadge(){const b=document.getElementById('fbadge');if(!b)return;const g=state.on.gan&&(state.age||state.stream||!state.special);const d=state.on.daycare&&(state.dc.lic||state.dc.rec);const f=g||d;b.style.display=f?'flex':'none';if(!f)return;const t=[];if(g)t.push('גנים: '+(state.age?'גיל '+state.age:'כל הגילאים')+(state.stream?', זרם '+streamName(state.stream):'')+(state.special?'':', בלי חינוך מיוחד'));if(d)t.push('מעונות: '+[state.dc.lic==='ok'?'רישיון בתוקף':state.dc.lic==='proc'?'בתהליך רישוי':'',state.dc.rec?'מוכרים לסבסוד':''].filter(Boolean).join(', '));document.getElementById('fbtxt').textContent=t.join(' · ');}
 function render(){queueMicrotask(watchAds);
   updBadge();
   body.replaceChildren();
@@ -1431,7 +1438,7 @@ function fitMobileHead(){const h=document.querySelector('.top h1'),bx=document.q
 fitTitle();fitMobileHead();fitSearch();window.addEventListener('resize',()=>{fitTitle();fitMobileHead();fitSearch();});
 document.fonts&&document.fonts.ready.then(()=>{fitTitle();fitMobileHead();fitSearch();setChipsH&&setChipsH();draw();});
 render();
-document.getElementById('fbclr').onclick=()=>{state.age=null;state.special=true;state.dc={lic:null,rec:false};draw();render();toast('הסינון בוטל');};
+document.getElementById('fbclr').onclick=()=>{state.age=null;state.stream=null;state.special=true;state.dc={lic:null,rec:false};draw();render();toast('הסינון בוטל');};
 document.getElementById('menuBtn').onclick=()=>openModal(menuView(),'תפריט');
 if(state.home&&!state.saved.some(a=>Math.hypot(a.x-state.home[0],a.y-state.home[1])<5))state.saved.push({l:state.homeLabel,x:state.home[0],y:state.home[1]});
 updAddrBar();updShowBar();{let inS=false;try{inS=sessionStorage.getItem(CFG.keys.state+'-in')==='1'}catch(e){}
