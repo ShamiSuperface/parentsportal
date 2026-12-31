@@ -111,4 +111,20 @@ for sem, a, muni in (('87114', 'ירמיהו 19', 'ירמיהו 13'), ('94862', 
 B['data'] = (None, B['data'][1])
 save(path, s, B)
 
+
+# ---- Modiin (31.12.2026, approved by the owner) ----
+path = 'modiin/index.html'
+s, B = load(path)
+pts = B['data'][1]['pts']
+# "מעון ניוטן הנביאים" (municipal list) is the ministry's "ניוטון הנביאים" (symbol 11582): same phone, address and point.
+if find(pts, c='daycare', n='מעון ניוטן הנביאים', src='g'):
+    e = one(pts, c='daycare', sem='11582')
+    g = one(pts, c='daycare', n='מעון ניוטן הנביאים', src='g')
+    if e['ph'] != g['ph'] or e['a'] != g['a']:
+        sys.exit('Modiin: the two Newton records no longer match')
+    pts.remove(g)
+    B['city'] = (B['city'][0], text_replace(B['city'][1], '8 מסגרות מופיעות רק ברשימת המעונות', '7 מסגרות מופיעות רק ברשימת המעונות'))
+    save(path, s, B)
+    log.append('Modiin: ניוטון הנביאים')
+
 print('\n'.join(log) or 'nothing to do')
