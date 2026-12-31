@@ -2,12 +2,14 @@
 Usage: python3 tools/pardeshanna_build.py RAW_DIR OUT_DIR   (needs pyproj)
 Sources, collected on 31.12.2026:
 - mosdot.json: the Education Ministry registry of institutions (data.gov.il, resource 2055063b-93e8-4d6a-b2c5-c253d18c0cf6,
-  code 7800). It is the kindergarten list: stream, special education, institution number. It has no ages, address or phone.
+  code 7800). It is the kindergarten list: stream, special education, institution number. Ages, addresses and phones come from ganim.json.
 - govmap.json: GovMap address search: house numbers, neighbourhoods, kindergarten points, playgrounds.
 - shelters.json: the council's shelter map (Google My Maps, linked from www.pardes-hanna-karkur.muni.il/shelters/).
 - meonot.json (Education Ministry daycares, code 78006) and tipot.json (Health Ministry stations).
 - hw.json, gr.json, poi.json, boundary.json: OpenStreetMap (Overpass).
-The council site blocks automated reading, so its scanned kindergarten booklet (ages) was not used. With it, ages can be added.
+- ganim.json: the council's kindergarten booklet for 2026-27, a scanned PDF linked from its registration page (typed by hand from the scan:
+  stream, name, phone, address, ages; 79 rows, one for each official kindergarten in the registry). The council site blocks the cloud,
+  so the booklet was read in Chrome. It has no staff names.
 Staff names are not in the files and must not be added.
 Writes data.json and walk.json to OUT_DIR."""
 import json, math, sys, re, collections, os, difflib
@@ -340,6 +342,37 @@ GP = collections.defaultdict(list)
 for v in GM:
     if v['k'] in ('poi', 'institutes') and v['n'].startswith('גן ילדים') and v['xy'] not in GP[gn(v['n'])]:
         GP[gn(v['n'])].append(v['xy'])
+# The council booklet: ages, address, phone, and the kindergarten's special character
+BK = {}
+for st, n, ph, a, ages in load('ganim.json'):
+    m = re.match(r"^(.*?)(?: \((.*)\))?$", n)
+    lo, hi = int(ages[0]), int(ages[-1])
+    BK[gn(m.group(1))] = {'st': st, 'n': m.group(1), 'x': m.group(2), 'ph': phone(ph if ph[0] == '0' else '04' + ph), 'a': a, 'age': ','.join(map(str, range(lo, hi + 1)))}
+BKN = {'סיגלית- חבד': 'סיגלית', 'אקליפטוס-שבולים': 'אקליפטוס', 'סיתוונית': 'סיתונית'}
+# street names of the booklet that GovMap writes in another way
+GST = {'נגה': 'נוגה', 'יובל/ניר': 'ניר', 'אחדות א': 'אחדות', 'אחדות ב': 'אחדות', 'קק"ל': 'קרן קיימת', 'סמטת פדויים': 'פדויים', 'גלעין': 'הגלעין'}
+# the GovMap point of these is not near the booklet's address (Rotem alley 9), and the two disagree with each other: the street is used
+GST_ONLY = {'אפרסק', 'פרחים'}
+used_bk = set()
+
+
+def place(b, q, how, apx, gps):
+    """The point of a kindergarten that is in the booklet. A GovMap point of the same name stays, unless the registry point is all there is
+    or the two are in different parts of town; then the address decides."""
+    st, hn = split_addr(b['a'])
+    g = geocode((GST.get(st, st) + ' ' + hn))
+    if b['n'] in GST_ONLY:
+        return g[:2], 'street', 3
+    if how == 'govmap' or (how == 'registry' and not apx and math.dist(q, g[:2]) < 400):
+        return q, how, apx
+    near = [p for p in gps if math.dist(p, g[:2]) < 160]
+    if near:
+        return min(near, key=lambda p: math.dist(p, g[:2])), 'govmap by address', None
+    if g[2] < 3:
+        return g[:2], 'address', g[2] or None
+    return (q, how, 3) if math.dist(q, g[:2]) < 250 else (g[:2], 'street', 3)
+
+
 gan_how, used_gp, gan_log = collections.Counter(), set(), []
 for r in sorted(load('mosdot.json'), key=lambda r: r['SHEM_MOSAD']):
     if r['TEUR_TAT_SUG_MISGERET'] != 'גן ילדים':
@@ -356,13 +389,22 @@ for r in sorted(load('mosdot.json'), key=lambda r: r['SHEM_MOSAD']):
         apx = None if not c else 3
     if c:
         used_gp.add(k)
+    b = BK.get(gn(BKN.get(nm.replace(', חב״ד', '- חבד').replace('אקליפטוס שבולים', 'אקליפטוס-שבולים'), nm))) if 'שאיננו' not in r['TEUR_MAMAD'] else None
+    if b:
+        used_bk.add(gn(b['n']))
+        assert ('מיוחד' == r['TEUR_SUG_CHINUCH']) == (b['st'] == 'ח') or print('special education differs:', nm, b['st'], r['TEUR_SUG_CHINUCH']) is None
+        assert b['st'] == 'ח' or ('דתי' in r['TEUR_PIKOH1']) == (b['st'] == 'ד') or print('stream differs:', nm, b['st'], r['TEUR_PIKOH1']) is None
+        (x, y), how, apx = place(b, (x, y), how, apx, GP.get(k, []))
+        nm = b['n']
     gan_how[how, apx] += 1
     gan_log.append((nm, how, apx, round(c[0][0]) if c else None))
     x, y = spread(x, y)
     sp = r['TEUR_SUG_CHINUCH'] == 'מיוחד'
-    add({'c': 'gan', 'x': x, 'y': y, 'n': nm if nm.startswith('גן ') else 'גן ' + nm, 'a': near_addr(x, y) if not apx else '',
-         'meg': ('חינוך מיוחד, ' if sp else '') + r['TEUR_PIKOH1'] + ('. מוכר שאינו רשמי' if 'שאיננו' in r['TEUR_MAMAD'] else ''),
+    add({'c': 'gan', 'x': x, 'y': y, 'n': nm if nm.startswith('גן ') else 'גן ' + nm, 'a': re.sub(r'(?<=אחדות [אב]) ', '׳ ', b['a']) if b else near_addr(x, y) if not apx else '',
+         'age': b and b['age'], 'ph': b and b['ph'],
+         'meg': ('חינוך מיוחד, ' if sp else '') + r['TEUR_PIKOH1'] + (', ' + b['x'] if b and b['x'] else '') + ('. מוכר שאינו רשמי' if 'שאיננו' in r['TEUR_MAMAD'] else ''),
          'num': str(r['SEMEL_MOSAD']), 'src': 'e2', 'sp': 1 if sp else None, 'approx': apx})
+assert used_bk == set(BK), set(BK) - used_bk
 print('GovMap kindergartens the registry does not have (not shown):', {k: v for k, v in GP.items() if k not in used_gp})
 
 # daycares: Education Ministry (code 78006), by address
