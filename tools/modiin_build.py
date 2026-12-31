@@ -255,11 +255,28 @@ for f in G['5']:
     nm = clean(a.get('STREETNA_1')) or clean(a.get('RoadOutLab'))
     if nm and a.get('StreetCode'):
         FULL.setdefault(a['StreetCode'], disp(nm))
+# 31.12.2026: layers 4 and 5 use different codes for about 40 streets (code 442 is עמק האלה in layer 4 and in the Education
+# Ministry list, but מבצע חורב in layer 5). A house number keeps the name of its own layer; layer 5 only completes a cut name.
+WHOLE = {}
+for f in G['5']:
+    a = f['attributes']
+    nm = clean(a.get('RoadOutLab')) or clean(a.get('STREETNA_1'))
+    if clean(a.get('StreetName')) and nm not in ('', '0'):
+        WHOLE.setdefault(clean(a['StreetName']), disp(nm))
+
+
+def own_name(a):
+    n, full = clean(a['StreetName']), FULL.get(a['StreetCode'])
+    if not n or full and full.startswith(re.sub(r'\s+מ"ר?$', '', n)):
+        return full if full != '0' else ''
+    return WHOLE.get(n) or disp(n)
+
+
 addr = collections.defaultdict(dict)
 bycode = {}
 for f in G['4']:
     a = f['attributes']
-    st = FULL.get(a['StreetCode']) or disp(a['StreetName'])
+    st = own_name(a)
     hn = clean(a['LABEL'])
     if not st or not re.fullmatch(r'\d{1,4}[א-ת]?', hn) or not f.get('geometry'):
         continue
