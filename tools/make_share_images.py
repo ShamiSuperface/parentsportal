@@ -8,6 +8,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # every city in cities.json (the one list of cities). Another name only where the full one is too long for the card, or unclear alone
 SHORT = {'modiin': 'מודיעין מכבים רעות', 'azor': 'מועצת אזור'}
 CITIES = [(c['slug'], SHORT.get(c['slug'], c['name'])) for c in json.load(open(os.path.join(ROOT, 'cities.json'), encoding='utf-8'))]
+# two towns with fields between them: the image is framed on this one (the hood field of the places)
+FRAME = {'binyamina': 'בנימינה'}
 COLORS = {'gan': '#d1495b', 'daycare': '#e07a1f', 'tipa': '#2f7fc1', 'play': '#c99400', 'garden': '#2e9e4f',
           'comm': '#7a4fb5', 'shelter': '#3b3f46', 'biz': '#c2417a'}
 LOGO = ''.join(f'<g transform="rotate({r} 50 50)"><path d="M54 46 L54 26 A20 20 0 0 1 74 6 A20 20 0 0 1 94 26 A20 20 0 0 1 74 46 Z" fill="{c}"/><circle cx="74" cy="26" r="6.5" fill="#fff"/></g>'
@@ -32,8 +34,8 @@ def city_svg(slug):
     xs = [x for r in rings for x, _ in r]; ys = [y for r in rings for _, y in r]
     minx, maxx, miny, maxy = min(xs), max(xs), min(ys), max(ys)
     # frame the built-up area (where the places are), not the whole municipal boundary
-    P = sorted(p['x'] for p in d['pts'] if not p.get('noLoc') and not p.get('out'))
-    Q = sorted(p['y'] for p in d['pts'] if not p.get('noLoc') and not p.get('out'))
+    P = sorted(p['x'] for p in d['pts'] if not p.get('noLoc') and not p.get('out') and FRAME.get(slug, p.get('hood')) == p.get('hood'))
+    Q = sorted(p['y'] for p in d['pts'] if not p.get('noLoc') and not p.get('out') and FRAME.get(slug, p.get('hood')) == p.get('hood'))
     q = lambda v, f: v[int(f * (len(v) - 1))]
     x0, x1, y0, y1 = q(P, .03), q(P, .97), q(Q, .03), q(Q, .97)
     sc = max(W / (x1 - x0), H / (y1 - y0))
