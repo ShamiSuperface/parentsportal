@@ -116,6 +116,8 @@ open('index.html', 'w', encoding='utf-8').write(s)
 sm = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
       f'  <url><loc>{SITE}/</loc></url>\n'
       + ''.join(f'  <url><loc>{SITE}/{c["slug"]}/</loc></url>\n' for c in cities)
+      + f'  <url><loc>{SITE}/rishum/</loc></url>\n'
+      + ''.join(f'  <url><loc>{SITE}/{c["slug"]}/rishum/</loc></url>\n' for c in cities)  # tools/rishum_pages.py
       + f'  <url><loc>{SITE}/privacy/</loc></url>\n'
       + '</urlset>\n')
 open('sitemap.xml', 'w', encoding='utf-8').write(sm)
