@@ -227,7 +227,8 @@ def main():
             if pick:
                 reg['l'].insert(0, [pick[0][1]['label'], pick[0][1]['href']])
         C['reg'] = reg
-        body = json.dumps(C, ensure_ascii=False).replace('</', '<\\/')
+        sep = (', ', ': ') if '", "' in m[2][:2000] and '": ' in m[2][:200] else (',', ':')  # שומר על צורת הכתיבה הקיימת
+        body = json.dumps(C, ensure_ascii=False, separators=sep).replace('</', '<\\/')
         h = h[:m.start(2)] + body + h[m.end(2):]
         if 'const rg=CFG.reg;' in h:
             a = h.index('  const rg=CFG.reg;'); b = h.index("  d.append(el('p',{},'שנת הלידה קובעת", a)
