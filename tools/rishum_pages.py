@@ -277,7 +277,7 @@ def hub(cities, cfgs):
     b = f"""<h1>מועדי הרישום לגני ילדים לתשפ״ח <span class="nw">(2027-2028)</span> לפי יישוב</h1>
 <p>המועד הארצי, לפי משרד החינוך: {NAT}. ה־9.1 הוא שבת, ורוב הרשויות שפרסמו מועד פותחות ב־10.1. קובע המועד של הרשות שבה אתם גרים.</p>
 <h2>פורסם מועד: {len(rows)} יישובים</h2>
-<table><thead><tr><th scope="col">יישוב</th><th scope="col">מועד הרישום</th><th scope="col">נבדק</th></tr></thead><tbody>
+<table><thead><tr><th scope="col">יישוב</th><th scope="col">מועד הרישום</th><th scope="col" class="nw">נבדק</th></tr></thead><tbody>
 {chr(10).join(rows)}
 </tbody></table>
 <p class="note">לפי אתרי הרשויות, בתאריך הבדיקה שבטבלה. בעמוד של כל יישוב יש קישור למקור.</p>
