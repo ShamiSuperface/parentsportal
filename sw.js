@@ -38,7 +38,9 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin === location.origin) {
     const page = req.mode === 'navigate';
-    e.respondWith(fromNetwork(e, url.origin + url.pathname, page ? 4000 : 0, page));
+    // walk.js and addr.js hold the data of the largest city pages (tools/big_pages.py): same rule as the page itself
+    const data = /\/(walk|addr)\.js$/.test(url.pathname);
+    e.respondWith(fromNetwork(e, url.origin + url.pathname, page || data ? 4000 : 0, page));
     return;
   }
   if (FONTS.test(req.url)) {
