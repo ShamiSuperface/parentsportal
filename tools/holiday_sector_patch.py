@@ -22,7 +22,10 @@ HFA = ('הלוח הזה מתאים לגנים ולמעונות של החינוך
        'בעיר מעורבת אפשר לקבוע לוח משותף, ולכן ודאו את הימים מול הגן או המעון.')
 # Safed: one Arab neighbourhood, Akbara, with one kindergarten. No local calendar was found on the municipal site on 1.1.2027
 ZFT = ('הלוח הזה מתאים לגן הפרפרים בעכברה, שלפי משרד החינוך שייך לחברה הערבית. לא מצאנו לוח מקומי באתר העירייה, ולכן ודאו את הימים מול הגן.')
-HOL = {'lod': {'note': NOTE}, 'ramla': {'note': NOTE}, 'tel-aviv': {'note': TLV}, 'haifa': {'note': HFA}, 'nof-hagalil': {'note': NOTE}, 'akko': {'note': NOTE}, 'zefat': {'note': ZFT}}
+# Ma'alot-Tarshiha: the opening days are on the municipal page of the early-childhood department, read on 1.1.2027. The calendar there is of תשפ"א
+MLT = ('הלוח הזה מתאים לגנים ולמעונות של החינוך הערבי בתרשיחא. לפי העירייה, הגנים בתרשיחא פועלים בימים ב׳ עד ו׳. '
+       'לא מצאנו באתר העירייה לוח עדכני, ולכן ודאו את הימים מול הגן או המעון.')
+HOL = {'maalot-tarshiha': {'note': MLT}, 'lod': {'note': NOTE}, 'ramla': {'note': NOTE}, 'tel-aviv': {'note': TLV}, 'haifa': {'note': HFA}, 'nof-hagalil': {'note': NOTE}, 'akko': {'note': NOTE}, 'zefat': {'note': ZFT}}
 
 # [name, first day, last day, note]. all: every kindergarten or daycare. mus: Muslim holidays.
 # chr: Christian holidays, [name, Western from, to, Eastern from, to]
