@@ -16,6 +16,8 @@ CHECKED = {
     'kfar-shmaryahu': lambda p: p['c'] == 'garden' and p.get('a'),
     # matched to an address on the municipal list of playgrounds
     'lod': lambda p: p['c'] == 'play' and p.get('a'),
+    # matched to an address in the municipal playground table, or a park named in it
+    'migdal-haemek': lambda p: p['c'] == 'play' and p.get('a') or p['n'] in ('גן אזולאי', 'פארק הראשונים', 'פארק רבין', 'גן הזית', 'פארק הזיתים', 'גן ימין', 'פארק פנינת העמק'),
     # accessible play equipment on the municipal map
     'holon': lambda p: p['c'] == 'play' and 'לפי העירייה' in p.get('t', ''),
     # the community centre's or the council's own site
