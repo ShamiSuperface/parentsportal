@@ -1129,10 +1129,12 @@ function render(){queueMicrotask(watchAds);
     body.append(contactsBox());
     const inArea=state.scope==='map';LS.sig=viewSig();
     const secs=[];let tot=0;
-    CATS.forEach(c=>{ if(!state.on[c.id]) return; const list=P.filter(p=>p.c===c.id&&visible(p)&&(!inArea||inMapView(p))).sort((a,b)=>state.home?dist(a,state.home)-dist(b,state.home):a.n.localeCompare(b.n,'he'));tot+=list.length;
+    CATS.forEach(c=>{ if(c.id==='biz'||!state.on[c.id]) return; const list=P.filter(p=>p.c===c.id&&visible(p)&&(!inArea||inMapView(p))).sort((a,b)=>state.home?dist(a,state.home)-dist(b,state.home):a.n.localeCompare(b.n,'he'));tot+=list.length;
       const sw=swatch(c.id,14);sw.className='sw'; const det=el('details',{class:'sec'});if(LS.open[c.id])det.open=true;det.addEventListener('toggle',()=>{LS.open[c.id]=det.open;}); det.append(el('summary',{style:'cursor:pointer'},el('h3',{style:'display:inline-flex'},sw,c.name+' ('+list.length+')')));det.append(el('div',{style:'margin:6px 0'},suggestBtn(c.id)));
       if(c.id==='gan') det.append(ganFilters()); if(c.id==='daycare') det.append(dcFilters());
       list.forEach(p=>det.append(row(p))); secs.push(det); });
+    const biz=P.filter(p=>p.c==='biz').sort((a,b)=>state.home?dist(a,state.home)-dist(b,state.home):a.n.localeCompare(b.n,'he'));
+    if(state.on.biz)tot+=biz.filter(p=>!inArea||inMapView(p)).length;
     const sc=el('div',{class:'lscope'});
     const cnt=tot===1?'מקום אחד':tot+' מקומות';
     sc.append(el('p',{class:'lcount',id:'lcount'},el('b',{},cnt),inArea?' באזור שמוצג במפה':' בכל העיר'));
@@ -1140,7 +1142,7 @@ function render(){queueMicrotask(watchAds);
     [['city','בכל העיר'],['map','באזור המפה']].forEach(([v,t])=>{const b=el('button',{class:'f',type:'button',id:'lsc-'+v,'aria-pressed':String((state.scope||'city')===v),'aria-describedby':'lcount'},t);b.onclick=()=>{state.scope=v;render();const f=document.getElementById('lsc-'+v);if(f)f.focus({preventScroll:true});};bx.append(b);});
     sc.append(bx);
     if(inArea){const n=el('div',{class:'gstat'},el('span',{},'הזיזו או הגדילו את המפה, והרשימה תתעדכן.'));if(isMobile()){const b=el('button',{class:'iconbtn',type:'button'},'↑ הצגה במפה');b.onclick=()=>{toMap()};n.append(b);}sc.append(n);}
-    body.append(sc);secs.forEach(d=>body.append(d));
+    body.append(sc);if(biz.length)body.append(listBiz(state.on.biz?biz:biz.slice(0,3)));secs.forEach(d=>body.append(d));
     if(inArea&&!tot)body.append(el('p',{class:'note'},'אין מקומות באזור שמוצג במפה לפי הבחירה הנוכחית. אפשר להקטין את המפה, או לבחור "בכל העיר".'));
     return;
   }
@@ -1257,10 +1259,12 @@ function bizCta(){return el('a',{class:'sendwa',href:'https://wa.me/'+WA+'?text=
 function bizBox(list){const sw=swatch('biz',14);sw.className='sw';const sec=el('div',{class:'sec'},el('div',{class:'sechead'},el('h3',{},sw,'עסקים בסביבה'),el('span',{class:'adtag'},'מודעות')));
   if(list.length)list.forEach(p=>sec.append(row(p)));else sec.append(el('p',{class:'note'},'עדיין אין עסקים בפורטל. עסקים שקשורים לגיל לידה עד 4 יכולים להצטרף.'));
   sec.append(bizCta());return sec;}
+/* list tab: businesses show above the places, also when the parent did not choose them */
+function listBiz(list){const sw=swatch('biz',14);sw.className='sw';const sec=el('div',{class:'sec',id:'listbiz'},el('div',{class:'sechead'},el('h3',{},sw,CAT.biz.name,el('span',{class:'adtag'},'מודעות')),suggestBtn('biz')));list.forEach(p=>sec.append(row(p)));return sec;}
 
 /* ---------- suggestions via WhatsApp ---------- */
 let form=null;
-function suggestBtn(cat){if(cat==='biz'){const a=el('a',{class:'f addbtn',href:'https://wa.me/'+WA+'?text='+encodeURIComponent(BIZ_MSG),rel:'noopener',style:'text-decoration:none'},'+ פרסמו עסק');return a;}const b=el('button',{class:'f addbtn',type:'button'},'+ הציעו מקום');b.onclick=()=>{form={cat,n:'',a:'',ph:'',note:'',x:null,y:null};state.form=true;openPanel(true);render();document.getElementById('body').scrollTop=0;};return b;}
+function suggestBtn(cat){if(cat==='biz'){const a=el('a',{class:'f addbtn',href:'https://wa.me/'+WA+'?text='+encodeURIComponent(BIZ_MSG),rel:'noopener',style:'text-decoration:none;display:inline-flex;align-items:center'},'+ פרסמו עסק');return a;}const b=el('button',{class:'f addbtn',type:'button'},'+ הציעו מקום');b.onclick=()=>{form={cat,n:'',a:'',ph:'',note:'',x:null,y:null};state.form=true;openPanel(true);render();document.getElementById('body').scrollTop=0;};return b;}
 const b64=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unb64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));};
 function waText(){const c=CAT[form.cat];const ll=form.x!=null?toLL(form.x,form.y):null;
