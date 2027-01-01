@@ -18,6 +18,8 @@ CHECKED = {
     'lod': lambda p: p['c'] == 'play' and p.get('a'),
     # matched to an address in the municipal playground table, or a park named in it
     'migdal-haemek': lambda p: p['c'] == 'play' and p.get('a') or p['n'] in ('גן אזולאי', 'פארק הראשונים', 'פארק רבין', 'גן הזית', 'פארק הזיתים', 'גן ימין', 'פארק פנינת העמק'),
+    # matched to a row of the municipal playground table, or a garden that GovMap names too
+    'beit-shean': lambda p: p['c'] == 'play' and 'טבלת' in p.get('t', '') or p['n'] in ('גן העצמאות', 'גן הפיל', 'גן הטיילת', 'גן מזוז'),
     # accessible play equipment on the municipal map
     'holon': lambda p: p['c'] == 'play' and 'לפי העירייה' in p.get('t', ''),
     # the community centre's or the council's own site
