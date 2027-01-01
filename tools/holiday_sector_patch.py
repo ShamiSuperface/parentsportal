@@ -17,7 +17,10 @@ NOTE = ('בעיר מעורבת הרשות המקומית יכולה לקבוע �
 # ministry calendar, and the city calendar for afternoon care (same page, PDF) follows the Jewish holidays only.
 TLV = ('הלוח הזה מתאים לגנים ולמעונות של החינוך הערבי ביפו. העירייה מפנה ללוח של משרד החינוך, ולא מצאנו באתר שלה לוח נפרד ליפו. '
        'לוח הצהרונים של העירייה בנוי לפי חגי ישראל, ולכן ודאו מול הגן גם את ימי הצהרון.')
-HOL = {'lod': {'note': NOTE}, 'ramla': {'note': NOTE}, 'tel-aviv': {'note': TLV}}
+# Haifa, read on 31.12.2026: https://www.haifa.muni.il/education/kinder-gardens/ (opening days in the questions and answers)
+HFA = ('הלוח הזה מתאים לגנים ולמעונות של החינוך הערבי. לפי העירייה, גני החברה הערבית פועלים בימים ב׳ עד ו׳, ובכבאביר בימים א׳ עד ה׳. '
+       'בעיר מעורבת אפשר לקבוע לוח משותף, ולכן ודאו את הימים מול הגן או המעון.')
+HOL = {'lod': {'note': NOTE}, 'ramla': {'note': NOTE}, 'tel-aviv': {'note': TLV}, 'haifa': {'note': HFA}}
 
 # [name, first day, last day, note]. all: every kindergarten or daycare. mus: Muslim holidays.
 # chr: Christian holidays, [name, Western from, to, Eastern from, to]
