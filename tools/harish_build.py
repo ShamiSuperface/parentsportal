@@ -606,7 +606,7 @@ for a, g in gis('MainStreetShelters_241222_view'):
         print('protected space far from its address, shown without it', n, ad, round(math.dist(q[:2], (x, y))))
         ad = ''
     x, y = spread(round(x), round(y))
-    t = 'מרחב מוגן ציבורי, ' + ('פתוח תמיד' if 'תמיד' in o else f'פתוח בשעות {hr}' if hr else 'פתוח רק כשהעסק או המבנה פתוח')
+    t = 'מרחב מוגן ציבורי, ' + ('פתוח תמיד' if 'תמיד' in o else f'פתוח רק כשהמבנה פתוח. שעות לפי מפת העירייה: {hr}' + (' (בהודעת העירייה ממרץ 2026: 08:00-16:00)' if '20:00' in hr else '') if hr else 'פתוח רק כשהעסק או המבנה פתוח')
     add({'c': 'shelter', 'x': x, 'y': y, 'n': 'מרחב מוגן' + (', ' + n if n else ''), 'a': ad, 't': t, 'src': 'g'})
 print('closed, not shown', closed)
 
